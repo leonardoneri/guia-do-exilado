@@ -100,7 +100,7 @@
 
         @switch (aba()) {
           @case ('visao') {
-            <app-build-visao [conjunto]="c" [build]="s" (ir)="irPara($event)" />
+            <app-build-visao [conjunto]="c" [build]="s" [suas]="suasGemas()" (ir)="irPara($event)" />
           }
           @case ('gemas') {
             <app-build-gemas [grupos]="c.gemas.grupos" [suas]="suasGemas()" />

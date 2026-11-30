@@ -4,6 +4,7 @@ import type { ConjuntoDaBuild } from '../../core/build/build/importar-build';
 import { resistenciasNaFase } from '../../core/build/fases/fases';
 import { I18n, TPipe } from '../../core/i18n/i18n';
 import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento } from './build.service';
+import { LinkDeGemasComponent } from './gemas.component';
 import { IconeDaGemaComponent, IconeDoItemComponent, raridade } from './item-do-jogo.component';
 
 export type TelaDaBuild = 'gemas' | 'equipamento' | 'passivas' | 'progresso';
@@ -15,7 +16,7 @@ export type TelaDaBuild = 'gemas' | 'equipamento' | 'passivas' | 'progresso';
  */
 @Component({
   selector: 'app-build-visao',
-  imports: [TPipe, IconeDaGemaComponent, IconeDoItemComponent],
+  imports: [TPipe, IconeDaGemaComponent, IconeDoItemComponent, LinkDeGemasComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visao-geral.component.html',
   styleUrl: './telas.scss',
@@ -25,6 +26,8 @@ export class VisaoGeralComponent {
   private i18n = inject(I18n);
   readonly conjunto = input.required<ConjuntoDaBuild>();
   readonly build = input.required<BuildAberta>();
+  /** Nomes (minúsculos) das gemas que você tem; null = não comparar. */
+  readonly suas = input<Set<string> | null>(null);
   readonly ir = output<TelaDaBuild>();
 
   private numero = computed(() => new Intl.NumberFormat(this.i18n.lang(), { maximumFractionDigits: 0 }));
