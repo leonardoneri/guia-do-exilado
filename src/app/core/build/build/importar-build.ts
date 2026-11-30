@@ -2,6 +2,7 @@ import { inflateSync } from 'node:zlib'
 import { XMLParser } from 'fast-xml-parser'
 import { deduzirFase } from '../fases/fases'
 import type { CalculoDaBuild, MotorPob, NumerosDoConjunto } from '../motor-pob/motor-pob'
+import { lerNotas, type LinhaDaNota } from './notas'
 import { codigosNaPagina, lerLink } from './resolver-link'
 import { baseDeExplicacoes, type BaseDeExplicacoes } from '../gemas/gemas'
 import { descreverDano, explicarGemas, tipoDeDefesa, type GemasDoConjunto, type TipoDeDefesa } from './resumo-do-conjunto'
@@ -11,6 +12,8 @@ export type ResumoDaBuild = {
   ascendencia: string | null
   nivel: number
   skillPrincipal: string | null
+  // As notas que o autor escreveu no PoB (aba Notes), em linhas de trechos coloridos.
+  notas: LinhaDaNota[]
 }
 
 export type ErroImportacao =
@@ -162,6 +165,7 @@ async function resumirBuild(
       ascendencia: build.ascendClassName && build.ascendClassName !== 'None' ? build.ascendClassName : null,
       nivel: Number(build.level),
       skillPrincipal: lerSkillPrincipal(raiz),
+      notas: lerNotas(raiz.Notes),
     },
   }
 }

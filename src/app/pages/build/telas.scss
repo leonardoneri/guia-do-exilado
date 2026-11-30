@@ -1576,3 +1576,28 @@ app-link-de-gemas {
     text-align: left;
   }
 }
+
+/* Notas do autor: o texto do PoB, com as cores dele */
+.notas-origem {
+  margin: -10px 0 14px;
+}
+.notas-do-autor {
+  position: relative;
+  max-width: 76ch;
+  color: var(--text-2);
+  line-height: 1.55;
+  p {
+    min-height: 0.8em;
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  &.recolhidas {
+    max-height: 22rem;
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+}
+.notas-do-autor + .link-btn {
+  margin-top: 10px;
+}

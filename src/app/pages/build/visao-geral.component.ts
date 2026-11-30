@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
 import type { BuildAberta } from '../../core/build/build/builds-salvas';
 import type { ConjuntoDaBuild } from '../../core/build/build/importar-build';
 import { resistenciasNaFase } from '../../core/build/fases/fases';
@@ -11,6 +11,8 @@ import { IconeDaGemaComponent, IconeDoItemComponent, MarcaComponent, raridade } 
 export type TelaDaBuild = 'gemas' | 'equipamento' | 'passivas' | 'progresso';
 
 const ORDEM_DOS_TIPOS: TipoDeDano[] = ['fisico', 'fogo', 'frio', 'raio', 'caos'];
+/** A partir de quantas linhas as notas do autor começam recolhidas. */
+const NOTAS_RECOLHIDAS = 16;
 
 /**
  * Visão geral da etapa, no jeito de um guia de build: à esquerda, como jogar (a skill principal e o link dela,
@@ -39,6 +41,12 @@ export class VisaoGeralComponent {
   protected readonly principal = computed(() => this.conjunto().gemas.grupos.find((g) => g.principal) ?? this.conjunto().gemas.grupos[0] ?? null);
   protected readonly resistencias = computed(() => resistenciasNaFase(this.conjunto().resistencias, this.conjunto().fase));
   protected readonly unicos = computed(() => this.conjunto().itens.filter((i) => raridade(i) === 'unique'));
+
+  /** As notas que o autor escreveu no PoB; builds salvas antes desta versão não têm. */
+  protected readonly notas = computed(() => this.build().resumo.notas ?? []);
+  /** Notas compridas começam recolhidas. */
+  protected readonly longas = computed(() => this.notas().length > NOTAS_RECOLHIDAS);
+  protected readonly notasAbertas = signal(false);
 
   /** A parte de cada tipo no dano dos golpes, para a barra (só proporções, nada de números de dano). */
   protected readonly tipos = computed(() => {

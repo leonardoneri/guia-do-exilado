@@ -86,6 +86,7 @@ describe('personagem pela pasta do PoB', () => {
       ascendencia: 'Disciple of Varashta',
       nivel: 45,
       skillPrincipal: null,
+      notas: [],
     })
     expect(personagem.ok && personagem.conjunto.titulo).toBe('Ato 3')
     expect(personagem.ok && personagem.conjunto.vida).toBe(600)

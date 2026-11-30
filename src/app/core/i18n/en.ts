@@ -1394,4 +1394,8 @@ export const EN: Record<string, string> = {
   'build.tree.ascMissing': 'In the ascendancy (from the trials)',
   'build.tree.attrTitle': 'Different attribute',
   'build.tree.attrDiff': 'You chose {seu}; the build uses {build}',
+  'build.ov.notes': 'Author notes',
+  'build.ov.notesFrom': 'What the author wrote in Path of Building, as written.',
+  'build.ov.notesAll': 'Read the full notes',
+  'build.ov.notesLess': 'Collapse the notes',
 };

@@ -95,7 +95,7 @@ describe('importar build', () => {
     expect(resultado).toEqual({
       ok: true,
       codigo: codigoPob(buildPoe2),
-      resumo: { classe: 'Ranger', ascendencia: 'Deadeye', nivel: 72, skillPrincipal: 'Lightning Arrow' },
+      resumo: { classe: 'Ranger', ascendencia: 'Deadeye', nivel: 72, skillPrincipal: 'Lightning Arrow', notas: [] },
       conjuntos: [
         {
           ...conjunto('Default', { ativo: true }),

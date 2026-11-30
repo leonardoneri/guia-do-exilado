@@ -61,6 +61,27 @@
       </section>
     }
 
+    @if (notas().length) {
+      <section class="bloco">
+        <h3 class="bloco-titulo">{{ 'build.ov.notes' | t }}</h3>
+        <p class="nota notas-origem">{{ 'build.ov.notesFrom' | t }}</p>
+        <div class="notas-do-autor" [class.recolhidas]="longas() && !notasAbertas()">
+          @for (linha of notas(); track $index) {
+            <p>
+              @for (t of linha; track $index) {
+                <span [style.color]="t.cor">{{ t.texto }}</span>
+              }
+            </p>
+          }
+        </div>
+        @if (longas()) {
+          <button class="link-btn" (click)="notasAbertas.set(!notasAbertas())">
+            {{ (notasAbertas() ? 'build.ov.notesLess' : 'build.ov.notesAll') | t }}
+          </button>
+        }
+      </section>
+    }
+
     @if (unicos().length) {
       <section class="bloco">
         <h3 class="bloco-titulo">{{ 'build.ov.uniques' | t }}</h3>

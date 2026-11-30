@@ -1393,4 +1393,8 @@ export const PT_BR: Record<string, string> = {
   'build.tree.ascMissing': 'Na ascendência (vem dos desafios)',
   'build.tree.attrTitle': 'Atributo diferente',
   'build.tree.attrDiff': 'Você escolheu {seu}; a build usa {build}',
+  'build.ov.notes': 'Notas do autor',
+  'build.ov.notesFrom': 'O que o autor escreveu no Path of Building, do jeito que ele escreveu (quase sempre em inglês).',
+  'build.ov.notesAll': 'Ler as notas inteiras',
+  'build.ov.notesLess': 'Recolher as notas',
 };
