@@ -1,9 +1,13 @@
 {
   "name": "guia-do-exilado",
-  "version": "0.5.4",
+  "version": "0.6.0",
   "scripts": {
     "ng": "ng",
     "build": "ng build",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "test:craft": "node --no-warnings scripts/test-craft-engine.mjs",
+    "craft:data": "node scripts/import-poe2db-craft.mjs",
+    "icons": "node scripts/import-icons.mjs",
     "electron": "electron .",
     "app": "npm run preparar-build && ng build && electron .",
     "dev": "npm run preparar-build && concurrently -k -n ng,electron \"ng serve --port 4300\" \"wait-on http-get://localhost:4300 && node scripts/dev-electron.mjs\"",

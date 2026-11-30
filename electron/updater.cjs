@@ -5,14 +5,15 @@
  *
  * - Versão instalada (NSIS): baixa o instalador, roda em modo silencioso (/S) e reabre o app.
  * - Versão portátil: baixa o novo portátil para a mesma pasta e o abre.
- * Só baixa arquivos de releases deste repositório (github.com), confere o tamanho e,
- * quando o GitHub informa, o SHA-256.
+ * Só baixa arquivos de releases deste repositório (github.com), confere o tamanho e o SHA-256
+ * informado pelo GitHub (sem SHA-256 a atualização é recusada).
  */
 const { app } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const { spawn } = require('node:child_process');
+const { tr } = require('./lang.cjs');
 
 const REPO = 'zahduk/guia-do-exilado';
 const HEADERS = { 'User-Agent': 'guia-do-exilado-updater', Accept: 'application/vnd.github+json' };
@@ -61,7 +62,7 @@ class Updater {
         this.set({ state: 'none', checkedAt: Date.now() });
         return this.status;
       }
-      if (!res.ok) throw new Error('GitHub respondeu ' + res.status);
+      if (!res.ok) throw new Error(tr('GitHub respondeu ', 'GitHub replied ') + res.status);
       const rel = await res.json();
       this.release = rel;
       const latest = String(rel.tag_name || '').replace(/^v/i, '');
@@ -89,9 +90,9 @@ class Updater {
 
   async download(asset, dest) {
     const url = new URL(asset.browser_download_url);
-    if (url.hostname !== 'github.com') throw new Error('Endereço de download inesperado');
+    if (url.hostname !== 'github.com') throw new Error(tr('Endereço de download inesperado', 'Unexpected download address'));
     const res = await fetch(url, { headers: { 'User-Agent': HEADERS['User-Agent'] }, redirect: 'follow' });
-    if (!res.ok || !res.body) throw new Error('Falha no download (' + res.status + ')');
+    if (!res.ok || !res.body) throw new Error(tr('Falha no download (', 'Download failed (') + res.status + ')');
     const total = Number(res.headers.get('content-length')) || asset.size || 0;
     const tmp = dest + '.part';
     const out = fs.createWriteStream(tmp);
@@ -115,22 +116,30 @@ class Updater {
     } finally {
       await new Promise((r) => out.end(r));
     }
-    if (asset.size && done !== asset.size) throw new Error('Download incompleto');
+    if (asset.size && done !== asset.size) throw new Error(tr('Download incompleto', 'Incomplete download'));
+    // O SHA-256 informado pelo GitHub é obrigatório: sem ele não há como saber se o EXE baixado é o que foi publicado.
     const digest = String(asset.digest || '');
-    if (digest.startsWith('sha256:') && digest.slice(7) !== hash.digest('hex')) throw new Error('Arquivo corrompido (SHA-256 diferente)');
+    if (!digest.startsWith('sha256:')) {
+      fs.rmSync(tmp, { force: true });
+      throw new Error(tr('A Release não informa o SHA-256 do arquivo; atualização recusada por segurança.', 'The release does not provide the file SHA-256; update refused for safety.'));
+    }
+    if (digest.slice(7).toLowerCase() !== hash.digest('hex')) {
+      fs.rmSync(tmp, { force: true });
+      throw new Error(tr('Arquivo corrompido (SHA-256 diferente)', 'Corrupted file (SHA-256 mismatch)'));
+    }
     fs.renameSync(tmp, dest);
   }
 
   async install() {
     if (this.busy) return;
     if (this.kind === 'dev') {
-      this.set({ state: 'error', error: 'Atualização automática só funciona no EXE.' });
+      this.set({ state: 'error', error: tr('Atualização automática só funciona no EXE.', 'Automatic update only works in the packaged app.') });
       return;
     }
     if (!this.release) await this.check();
     const asset = this.pickAsset();
     if (!asset) {
-      this.set({ state: 'error', error: 'A release não tem o EXE esperado.' });
+      this.set({ state: 'error', error: tr('A release não tem o EXE esperado.', 'The release does not have the expected EXE.') });
       return;
     }
     this.busy = true;

@@ -41,7 +41,11 @@ Detalhes em [SEGURANCA.md](SEGURANCA.md). Resumo:
 
 ## 4. Idioma e texto
 
-- Interface em **pt-BR** desde o início: todo texto visível vai em `src/app/core/i18n/pt-BR.ts`.
+- Interface em **pt-BR e English**: todo texto visível vai em `src/app/core/i18n/pt-BR.ts` **e** `en.ts` (mesma chave nos dois, mesmos `{parâmetros}`).
+  **Nada de texto fixo em português no código** (template, `confirm()`, mensagem de erro, nome de arquivo exportado): use `i18n.t()`. Datas e números: `i18n.locale()`.
+  No processo principal (bandeja, diálogos, erros do trade e do atualizador) use `tr('português', 'English')` de `electron/lang.cjs`.
+  Conteúdo escrito (guias, passos da campanha, builds): sempre as duas versões (ver `docs/funcionalidades/guias.md`). **Antes de entregar rode `npm run check:i18n`**: ele falha se faltar chave, guia, passo ou resumo em algum idioma.
+  Nomes que o app cria sozinho e ficam gravados na config (macros e buscas iniciais, alarmes prontos) estão em `core/default-names.ts` e são traduzidos ao trocar o idioma.
 - **Idioma do app × idioma do jogo** (Configurações → Idioma). O idioma do app (pt-BR ou English) vale para a interface: menus,
   botões e explicações. O **idioma do jogo** (padrão: inglês, porque a maioria joga assim) vale para **tudo o que é do jogo**:
   nomes de itens, currencies, gemas, modificadores de mapa e de item, áreas, chefes, classes, raridades e estados (Magic, Rare,
@@ -53,6 +57,7 @@ Detalhes em [SEGURANCA.md](SEGURANCA.md). Resumo:
   `public/data/names-pt.json`, gerados por `scripts/import-poe2db-names.mjs` e `scripts/merge-names-extra.mjs` (currencies,
   essências, presságios, runas e núcleos d'alma, a partir de `scripts/names-pt-extra.txt`). Limite conhecido: os modificadores de
   mapa em português ainda são rótulos curtos nossos (em inglês usam o texto oficial); mods de item vêm do texto copiado do jogo.
+- **Ícones e imagens do jogo ficam dentro do app** (decisão do autor, 30/11/2026): moedas, essências, presságios, runas, ossos etc. em `public/icons/ninja` (`npm run icons`, mapa nome → arquivo em `public/data/icons.json`, lido pelo `IconsService`) e as imagens das bases do Craft em `public/icons/bases` (`npm run craft:data`). Para um ícone novo, **procure no `IconsService` antes de pedir à internet**; a internet só entra como reserva para item novo que ainda não foi baixado. Rode `npm run icons` ao trocar de liga/patch.
 - Arquivos sempre em **UTF-8 sem BOM**. No Windows PowerShell 5.1, não use `Get-Content`/`Set-Content`
   sem `-Encoding` para editar código: isso corrompe acentos.
 
@@ -83,12 +88,21 @@ Detalhes em [SEGURANCA.md](SEGURANCA.md). Resumo:
 
 ## 7. Documentos do projeto
 
-- [README.md](../README.md): o que o app faz e como usar.
-- [ARQUITETURA.md](ARQUITETURA.md): como o código é organizado.
-- [STATUS.md](STATUS.md): entregas e próximos passos (atualizar a cada entrega).
-- [SEGURANCA.md](SEGURANCA.md) e [PRIVACIDADE.md](PRIVACIDADE.md): o que o app faz e não faz.
-- [TWITCH_STATUS.md](TWITCH_STATUS.md): selo da live.
-- `docs/releases/`: notas de cada versão.
+O índice completo ("Onde está cada coisa") fica no topo do [STATUS.md](STATUS.md). Resumo:
+
+- [README.md](../README.md): o que o app faz e como usar. [ARQUITETURA.md](ARQUITETURA.md): como o código é organizado.
+- [STATUS.md](STATUS.md): estado atual, bugs e próximos passos (**curto, até ~70 linhas**; o resto tem arquivo próprio).
+- `funcionalidades/`: [visao-por-aba](funcionalidades/visao-por-aba.md), [checagem-preco](funcionalidades/checagem-preco.md),
+  [guide-engine](funcionalidades/guide-engine.md), [guias](funcionalidades/guias.md) (inclui como criar um guia e o tom de escrita).
+- [TESTES_PENDENTES.md](TESTES_PENDENTES.md), [LIMITACOES.md](LIMITACOES.md), [migracao-exile-ui.md](migracao-exile-ui.md).
+- [CHANGELOG.md](CHANGELOG.md) e `releases/` (`vX.Y.Z.md`, `EM_DESENVOLVIMENTO.md`, `NOTAS_TECNICAS_0.4-0.5.md`).
+- [SEGURANCA.md](SEGURANCA.md), [PRIVACIDADE.md](PRIVACIDADE.md), [POLITICAS_GGG.md](POLITICAS_GGG.md).
+- A seção 9 deste arquivo é a lista para revisar pull requests de fora.
+- [TWITCH_STATUS.md](TWITCH_STATUS.md) (selo da live), [ESTUDO_PRICE_CHECK.md](ESTUDO_PRICE_CHECK.md), [ARTE_PROMPTS.md](ARTE_PROMPTS.md),
+  [BRIEFING_INICIAL.md](BRIEFING_INICIAL.md) (histórico), [PROPOSTA_ORGANIZACAO_DOCS.md](PROPOSTA_ORGANIZACAO_DOCS.md) (como e por que a documentação foi dividida).
+
+**Ao mexer nos documentos:** mover texto em vez de resumir (resumir apaga decisões); não deixar o STATUS crescer; arquivos pequenos
+demais que ninguém abre sozinhos devem ficar juntos; depois de mover, conferir os links.
 
 ## 8. Como trabalhar neste projeto (para qualquer chat ou IA)
 
@@ -102,10 +116,41 @@ Detalhes em [SEGURANCA.md](SEGURANCA.md). Resumo:
   teste. Dizer claramente o que não foi testado dentro do jogo.
 - **Versões**: o número em `package.json` só sobe quando o autor pedir uma versão (ou uma Release). Nunca subir a cada teste.
 - **EXE de teste**: gerar com `npm run dist:teste` (sai em `release-teste/`, ignorado pelo git, sem mudar a versão). Se o portátil de teste
-  estiver aberto, o build falha: pedir para fechar. `npm run dist` (pasta `release/`) é só para uma versão pedida pelo autor.
+  estiver aberto, o build fica parado esperando o arquivo e mantém o antigo: gerar em `release-teste/atual` (ver a skill `entrega`) ou pedir para fechar. `npm run dist` (pasta `release/`) é só para uma versão pedida pelo autor.
 - **Cada aba guarda os próprios ajustes**; Configurações é só para o que é geral do app (exceções: Atalhos reúne todas as teclas e
   Overlays liga/desliga cada overlay, com link para os ajustes da aba).
 - **Padrão visual**: telas de ajustes usam as classes `.set-*` de `styles.scss` (título + descrição curta à esquerda, controle à
   direita). Tamanhos de texto pelos tokens `--fs-*`; texto secundário com `var(--muted)`, nunca cores mais escuras que ele.
   Descrições de uma linha, escritas para o jogador (nada de documentação técnica).
-- **Após cada entrega**, atualizar [STATUS.md](STATUS.md), o README e, se mudar a estrutura, a ARQUITETURA.
+- **Após cada entrega**, atualizar [STATUS.md](STATUS.md), [releases/EM_DESENVOLVIMENTO.md](releases/EM_DESENVOLVIMENTO.md),
+  [TESTES_PENDENTES.md](TESTES_PENDENTES.md), o README e, se mudar a estrutura, a ARQUITETURA.
+- **Conferir o build:** ler o log inteiro do `dist:teste` (não só o fim) e a data dos EXEs gerados; já houve build com erro que deixou o portátil antigo.
+
+## 9. Revisando pull requests de fora (lista para o autor)
+
+Quem não tem permissão no repositório só consegue **propor** (fork + pull request); nada entra sem o autor aceitar. Como o app se atualiza
+pelas Releases, o que importa é **ler com atenção antes de aceitar**. Confira, nesta ordem:
+
+1. **Tamanho e assunto:** o que o PR promete bate com o que ele altera? Alterações enormes, arquivos que nada têm a ver ou "limpezas"
+   misturadas com funções novas são sinal para pedir que o PR seja dividido.
+2. **Arquivos de risco** (olhar linha por linha): `electron/` (atalhos, teclas, área de transferência, rede, janelas), `scripts/`,
+   `.github/workflows/`, `package.json` e `package-lock.json` (dependências novas ou trocadas), `electron-builder`/`build`, `cloudflare/`.
+3. **Dependências novas:** é realmente necessária? Tem muitos downloads, mantenedor conhecido e licença compatível com a MIT? Não aceitar
+   pacote desconhecido só para economizar poucas linhas. Conferir se o `package-lock.json` só mudou o que devia.
+4. **Rede e dados:** o PR cria algum acesso à rede, envio de dados ou endereço novo? Só entra se for claro, necessário e declarado em
+   [PRIVACIDADE.md](PRIVACIDADE.md) e [SEGURANCA.md](SEGURANCA.md). Nada de telemetria, contas, chaves ou segredos no código.
+5. **Regras da GGG** ([POLITICAS_GGG.md](POLITICAS_GGG.md), seção 6): nada que leia memória, injete código, abra o processo do jogo,
+   capture a tela ou faça OCR; uma tecla do jogador = uma ação; nada que automatize várias ações por tecla. **Em dúvida, não entra.**
+6. **Privacidade do autor** (seção 1): nenhum nome real, e-mail, caminho pessoal (`C:\Users\...`) ou dado de teste pessoal em arquivos,
+   capturas ou mensagens de commit.
+7. **Créditos e licenças** (seção 3): imagens, textos e dados novos têm origem e licença claras e creditadas; nada copiado de guias de
+   terceiros; o aviso do Exile-UI e os créditos continuam.
+8. **Padrões do projeto:** textos da interface em pt-BR e inglês (`i18n`), idioma do jogo separado do idioma da interface (seção 4),
+   tamanhos de texto só pelos tokens `--fs-*` (4b), visual no padrão (5).
+9. **Funciona de verdade:** rodar `npx ng build` e abrir o app (ou `dist:teste`). Dizer o que **não** foi testado dentro do jogo.
+10. **Workflows de PR de fora:** se o repositório ganhar checagens automáticas, exigir a aprovação do autor antes de rodar o código de
+    colaboradores novos (Settings → Actions → General). O robô atual roda só por agenda ou manualmente e não recebe PR.
+11. **Tags, Releases e branch `status`:** o PR não pode mexer em tags, Releases ou na branch `status` (ela recebe force push do robô).
+
+Decisão do autor sempre vale: pode pedir mudanças, recusar com educação ou aceitar e ajustar depois. Segurança da conta: manter a
+**verificação em duas etapas** ligada no GitHub, porque quem controla a conta controla as Releases que o app baixa.
