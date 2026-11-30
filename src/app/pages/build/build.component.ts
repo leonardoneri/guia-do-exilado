@@ -11,20 +11,18 @@ import { EquipamentoComponent } from './equipamento.component';
 import { FontesComponent } from './fontes.component';
 import { MinhasBuildsComponent } from './minhas-builds.component';
 import { PassivasComponent } from './passivas.component';
-import { ResumoComponent, type Destino } from './resumo.component';
 import { VisaoGeralComponent } from './visao-geral.component';
 
-export type Aba = 'visao' | 'passivas' | 'progresso' | 'builds' | 'fontes';
-const ABAS: Aba[] = ['visao', 'passivas', 'progresso', 'builds', 'fontes'];
+export type Aba = 'visao' | 'passivas' | 'builds' | 'fontes';
+const ABAS: Aba[] = ['visao', 'passivas', 'builds', 'fontes'];
 /** As abas que mostram a build seguida (com o cabeçalho dela e a escolha da etapa). */
 const DA_BUILD: Aba[] = ['visao', 'passivas'];
-/** Gemas e Equipamento viraram partes da Visão geral; endereços antigos (?tab=gemas) caem nela. */
-const ANTIGAS: Record<string, Aba> = { gemas: 'visao', equipamento: 'visao', resumo: 'progresso' };
+/** Gemas, Equipamento e Seu progresso viraram partes da Visão geral; endereços antigos (?tab=gemas) caem nela. */
+const ANTIGAS: Record<string, Aba> = { gemas: 'visao', equipamento: 'visao', progresso: 'visao', resumo: 'visao' };
 /** Sufixo das chaves de texto de cada aba (build.tab.*, build.sub.*). */
 const CHAVE: Record<Aba, string> = {
   visao: 'overview',
   passivas: 'passives',
-  progresso: 'summary',
   builds: 'builds',
   fontes: 'sources',
 };
@@ -34,7 +32,7 @@ const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
 /**
  * Aba Build, no jeito de um guia de build: a build que você segue em primeiro plano (a visão geral, com
  * equipamento, gemas e como jogar, e as passivas da etapa escolhida) e o seu personagem em segundo (o que falta,
- * se você quiser ver, e a tela Seu progresso). Abre numa aba com ?tab=passivas etc.
+ * se você quiser ver, com as defesas da fase e os próximos passos no perfil). Abre numa aba com ?tab=passivas.
  */
 @Component({
   selector: 'app-build',
@@ -42,7 +40,6 @@ const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
     TPipe,
     IconComponent,
     VisaoGeralComponent,
-    ResumoComponent,
     EquipamentoComponent,
     PassivasComponent,
     MinhasBuildsComponent,
@@ -65,10 +62,6 @@ export class BuildComponent {
         { id: 'visao', icon: 'book', title: 'build.tab.overview' },
         { id: 'passivas', icon: 'branch', title: 'build.tab.passives' },
       ],
-    },
-    {
-      titulo: 'build.menu.character',
-      abas: [{ id: 'progresso', icon: 'target', title: 'build.tab.summary' }],
     },
     {
       titulo: 'build.menu.app',
@@ -130,7 +123,7 @@ export class BuildComponent {
 
   protected readonly semEquipamento = computed(() => {
     const p = this.b.personagem();
-    return !!p && p.itens.length === 0 && (this.aba() === 'progresso' || (this.aba() === 'visao' && this.comparar()));
+    return !!p && p.itens.length === 0 && this.aba() === 'visao' && this.comparar();
   });
   /** Nome, nível e onde o personagem está, para o cartão do topo do menu. */
   protected readonly cartao = computed(() => {
@@ -166,15 +159,8 @@ export class BuildComponent {
     if (x) void this.b.escolherEtapa(indice === this.b.etapa()?.automatica ? null : x.chave);
   }
 
-  protected irPara(destino: Destino | Aba): void {
-    if (typeof destino === 'string') {
-      this.mudarAba(destino);
-      return;
-    }
-    if (destino.tela === 'equipamento') this.slot.set(destino.slot);
-    // Quem veio do que falta quer ver o que falta; gemas e equipamento ficam na Visão geral.
-    this.b.mudarMostrarFalta(true);
-    this.mudarAba('visao');
+  protected irPara(aba: Aba): void {
+    this.mudarAba(aba);
   }
 
   /** A aba também vai para o endereço (?tab=): quem volta para a Build cai na aba em que estava. */

@@ -110,10 +110,35 @@
             </li>
           }
         </ul>
-        <button class="link-btn" (click)="ir.emit('progresso')">
-          {{ (pr.fracas ? 'build.ov.seeWeak' : 'build.ov.seeSteps') | t }} →
-        </button>
       </div>
+
+      <div class="perfil-item">
+        <h4 [class.bem]="pr.defesas.bem" [class.fraco]="!pr.defesas.bem">
+          {{ (pr.defesas.bem ? 'build.def.good' : 'build.def.weak') | t: { fase: pr.defesas.fase } }}
+        </h4>
+        @if (pr.defesas.abaixo.length) {
+          <dl class="atributos">
+            @for (d of pr.defesas.abaixo; track d.nome) {
+              <dt>{{ d.nome }}</dt>
+              <dd class="abaixo">{{ 'build.def.youOfMin' | t: { voce: d.voce, meta: d.meta } }}</dd>
+            }
+          </dl>
+        }
+      </div>
+
+      @if (pr.passos.length) {
+        <div class="perfil-item">
+          <h4>{{ 'build.steps.title' | t }}</h4>
+          <ol class="passos-curtos">
+            @for (p of pr.passos; track $index) {
+              <li>{{ p }}</li>
+            }
+          </ol>
+          @if (pr.mais) {
+            <p class="perfil-nota pequena">{{ 'build.steps.more' | t: { n: pr.mais } }}</p>
+          }
+        </div>
+      }
     }
   </aside>
 </div>

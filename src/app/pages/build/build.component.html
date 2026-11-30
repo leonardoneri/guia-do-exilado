@@ -75,6 +75,9 @@
             <p>{{ (comparar() ? 'build.subCompare.' : 'build.sub.') + chave() | t }}</p>
           </div>
         }
+        @if (comparar() && b.guia()?.atualizarPob) {
+          <p class="aviso">{{ 'build.warn.updatePob' | t }}</p>
+        }
         @if (semEquipamento()) {
           <p class="aviso">{{ 'build.warn.noGear' | t }}</p>
         }
@@ -114,50 +117,6 @@
             <h3>{{ 'build.follow.none' | t }}</h3>
             <p>{{ 'build.follow.howTo' | t }}</p>
             <button class="btn primary small" (click)="irPara('builds')">{{ 'build.follow.goToBuilds' | t }}</button>
-          }
-        </section>
-      }
-    } @else if (aba() === 'progresso') {
-      <div class="set-head">
-        <h2>{{ 'build.tab.summary' | t }}</h2>
-        <p>
-          @if (b.seguida(); as s) {
-            {{ 'build.comparing' | t }} <b class="seguida">{{ s.nome }}</b>
-            @if (b.guia()?.conjuntoDaReferencia; as cr) {
-              <span> · {{ b.tituloDaEtapa(cr, b.etapa()?.indice ?? 0) }}</span>
-            }
-          } @else if (b.estado()?.referencia?.tipo === 'calculando') {
-            {{ 'build.follow.calculating' | t }}
-          } @else {
-            <button class="link-btn" (click)="irPara('builds')">{{ 'build.chooseToFollow' | t }}</button>
-          }
-        </p>
-      </div>
-      @if (b.guia()?.atualizarPob) {
-        <p class="aviso">{{ 'build.warn.updatePob' | t }}</p>
-      }
-      @if (semEquipamento()) {
-        <p class="aviso">{{ 'build.warn.noGear' | t }}</p>
-      }
-      @let e = b.estado();
-      @let g = b.guia();
-      @if (e && g && b.personagem()) {
-        <app-build-resumo [guia]="g" [personagem]="b.personagem()!" (ir)="irPara($event)" />
-      } @else if (e) {
-        <section class="card vazio">
-          <h3>{{ 'build.char.title' | t }}</h3>
-          @switch (e.personagem.tipo) {
-            @case ('calculando') {
-              <p>{{ 'build.char.calculating' | t }}</p>
-            }
-            @case ('erro') {
-              @if (e.personagem.tipo === 'erro') {
-                <p class="erro">{{ b.mensagemDeErro(e.personagem.erro) }}</p>
-              }
-            }
-            @default {
-              <p>{{ 'build.char.howTo' | t }}</p>
-            }
           }
         </section>
       }
