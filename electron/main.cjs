@@ -23,6 +23,15 @@ const { Updater } = require('./updater.cjs');
 const { ChannelWatcher } = require('./channel.cjs');
 const { ObsServer } = require('./obs-server.cjs');
 const { TradeClient } = require('./trade.cjs');
+// Aba Build (motor do Path of Building, builds importadas, comparação com o personagem). Gerado de electron-src/
+// por `npm run preparar-build`; sem ele, o app abre normalmente e a aba avisa que o motor não está pronto.
+let buildModule = null;
+try {
+  buildModule = require('./build.cjs');
+} catch (err) {
+  console.warn('[build] electron/build.cjs não encontrado:', err.message);
+}
+let buildApi = null;
 
 const DEV_URL = process.env.ELECTRON_DEV_URL || '';
 /**
@@ -177,7 +186,10 @@ try {
 } catch {
   /* sem config ainda: segue com a placa de vídeo */
 }
-protocol.registerSchemesAsPrivileged([{ scheme: 'gde', privileges: { standard: true, secure: true, supportFetchAPI: true } }]);
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'gde', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  ...(buildModule ? [buildModule.ESQUEMA_PRIVILEGIADO] : []),
+]);
 const RENDERER_DIR = path.join(__dirname, '..', 'dist', 'guia-do-exilado', 'browser');
 
 function registerOverlayProtocol() {
@@ -222,12 +234,16 @@ function startWatcher() {
   watcher.setCharacter(config?.log?.character || '');
   const file = resolveLogFile();
   watcher.start(file);
+  buildApi?.clientTxtMudou();
   if (autoDetectTimer) clearInterval(autoDetectTimer);
   if (!config?.log?.file) {
     // Modo automático: se o jogo criar um log mais recente (ex.: LatestClient.txt), troca.
     autoDetectTimer = setInterval(() => {
       const found = findClientLogs();
-      if (found.length && found[0].file !== watcher.file) watcher.start(found[0].file);
+      if (found.length && found[0].file !== watcher.file) {
+        watcher.start(found[0].file);
+        buildApi?.clientTxtMudou();
+      }
     }, 15000);
   }
 }
@@ -1838,6 +1854,22 @@ app.whenReady().then(() => {
 
   registerIpc();
   registerOverlayProtocol();
+  if (buildModule) {
+    try {
+      buildApi = buildModule.iniciarBuild({
+        app,
+        ipcMain,
+        dialog,
+        net,
+        shell,
+        raiz: path.join(__dirname, '..'),
+        clientTxtDoApp: () => watcher?.file || null,
+        enviar: (canal, dados) => send(mainWin, canal, dados),
+      });
+    } catch (err) {
+      dlog('build:falha-ao-iniciar', { erro: String(err?.message || err) });
+    }
+  }
   createMainWindow();
   createTray();
   createHudWindow();

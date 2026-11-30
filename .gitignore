@@ -50,3 +50,7 @@ Thumbs.db
 /.claude/settings.local.json
 /scripts/.privacy-patterns.txt
 /.claude/
+
+# Aba Build: motor do PoB baixado e o bundle gerado de electron-src/
+/vendor
+/electron/build.cjs

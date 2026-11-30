@@ -1,0 +1,121 @@
+<div class="page">
+  <nav class="side">
+    <div class="quem">
+      <strong>{{ cartao().nome ?? (cartao().temPersonagem ? ('build.char.yours' | t) : ('build.char.none' | t)) }}</strong>
+      @if (cartao().nivel !== null) {
+        <span class="nivel">{{ 'build.char.level' | t: { n: cartao().nivel! } }}</span>
+      }
+      <span class="onde">
+        @if (!cartao().temLog) {
+          {{ 'build.char.noLog' | t }}
+        } @else if (cartao().fase) {
+          {{ cartao().fase }}@if (cartao().area) {<span> · {{ cartao().area }}</span>}
+        } @else {
+          {{ 'build.char.enterArea' | t }}
+        }
+      </span>
+    </div>
+
+    @for (g of grupos; track g.titulo) {
+      <p class="grupo">{{ g.titulo | t }}</p>
+      @for (t of g.abas; track t.id) {
+        <button class="side-item" [class.on]="aba() === t.id" (click)="irPara(t.id)">
+          <app-icon [name]="t.icon" [size]="18" />
+          <span>{{ t.title | t }}</span>
+          @if (contagens()[t.id]; as c) {
+            @if (c.total > 0) {
+              <span class="conta" [class.ok]="c.tem === c.total">{{ c.tem }}/{{ c.total }}</span>
+            }
+          }
+        </button>
+      }
+    }
+  </nav>
+
+  <div class="body">
+    <div class="set-head">
+      <h2>{{ 'build.tab.' + chave() | t }}</h2>
+      @if (doPersonagem()) {
+        <p>
+          @if (seguida(); as s) {
+            {{ 'build.comparing' | t }} <b class="seguida">{{ s.nome }}</b>
+            @if (b.guia()?.conjuntoDaReferencia?.titulo; as titulo) {
+              <span> · {{ titulo }}</span>
+            }
+          } @else if (b.estado()?.referencia?.tipo === 'calculando') {
+            {{ 'build.follow.calculating' | t }}
+          } @else {
+            <button class="link-btn" (click)="irPara('builds')">{{ 'build.chooseToFollow' | t }}</button>
+          }
+        </p>
+      } @else {
+        <p>{{ 'build.sub.' + chave() | t }}</p>
+      }
+    </div>
+
+    @if (!b.disponivel()) {
+      <p class="aviso">{{ 'build.unavailable' | t }}</p>
+    }
+    @if (doPersonagem() && b.guia()?.atualizarPob) {
+      <p class="aviso">{{ 'build.warn.updatePob' | t }}</p>
+    }
+    @if (semEquipamento()) {
+      <p class="aviso">{{ 'build.warn.noGear' | t }}</p>
+    }
+
+    @if (doPersonagem()) {
+      @let e = b.estado();
+      @let g = b.guia();
+      @if (e && g && personagem()) {
+        @if (aba() === 'resumo') {
+          <app-build-resumo [guia]="g" [personagem]="personagem()!" (ir)="irPara($event)" />
+        } @else if (!g.conjuntoDaReferencia) {
+          <section class="card vazio">
+            @switch (e.referencia.tipo) {
+              @case ('calculando') {
+                <p>{{ 'build.follow.calculating' | t }}</p>
+              }
+              @case ('erro') {
+                @if (e.referencia.tipo === 'erro') {
+                  <p class="erro">{{ b.mensagemDeErro(e.referencia.erro) }}</p>
+                }
+              }
+              @default {
+                <h3>{{ 'build.follow.none' | t }}</h3>
+                <p>{{ 'build.follow.howTo' | t }}</p>
+                <button class="btn primary small" (click)="irPara('builds')">{{ 'build.follow.goToBuilds' | t }}</button>
+              }
+            }
+          </section>
+        } @else if (aba() === 'equipamento') {
+          <app-build-equipamento [equipamento]="g.equipamento ?? []" [escolhido]="slot()" (escolher)="slot.set($event)" />
+        } @else if (aba() === 'gemas') {
+          <app-build-gemas [gemas]="g.gemas ?? []" />
+        } @else if (aba() === 'passivas' && g.passivas) {
+          <app-build-passivas [passivas]="g.passivas" />
+        }
+      } @else if (e) {
+        <section class="card vazio">
+          <h3>{{ 'build.char.title' | t }}</h3>
+          @switch (e.personagem.tipo) {
+            @case ('calculando') {
+              <p>{{ 'build.char.calculating' | t }}</p>
+            }
+            @case ('erro') {
+              @if (e.personagem.tipo === 'erro') {
+                <p class="erro">{{ b.mensagemDeErro(e.personagem.erro) }}</p>
+              }
+            }
+            @default {
+              <p>{{ 'build.char.howTo' | t }}</p>
+            }
+          }
+        </section>
+      }
+    } @else if (aba() === 'builds') {
+      <app-build-minhas />
+    } @else if (aba() === 'fontes') {
+      <app-build-fontes />
+    }
+  </div>
+</div>

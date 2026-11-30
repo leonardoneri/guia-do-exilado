@@ -66,6 +66,24 @@ carregada num `iframe` dentro do OBS, que recebe os mesmos dados da janela real.
 - Links: `/?key=…` (tela inteira) ou `&only=hud|alarm|note|main` (um overlay por fonte, no tamanho dele).
 - Só janelas do próprio app, nunca o jogo. Protegido por chave nos dados e restrito a 127.0.0.1.
 
+### Aba Build (motor do Path of Building)
+
+Lê o personagem da pasta de builds do **Path of Building (PoE 2)** e compara com uma build importada (link ou código PoB).
+Não lê memória nem a tela do jogo: o personagem vem do arquivo que o próprio jogador salva no PoB, e a fase do jogo vem do `Client.txt`.
+
+| Onde | Papel |
+| --- | --- |
+| `src/app/core/build/` | Lógica em TypeScript, testada com vitest (`npm test`): importar build (`build/`), motor PoB (`motor-pob/`), personagem do PoB (`personagem/`), comparação, veredito e próximos passos (`acompanhamento/`), fases, gemas e arte dos itens |
+| `electron-src/` | Parte do processo principal da aba (IPC `build:*`, protocolo `poeguia-arte://` das imagens do poe2db, leitura da pasta do PoB). Compilado com esbuild para `electron/build.cjs` (gerado, fora do git) |
+| `electron/motor-pob/` | `trabalhador.cjs` (processo filho que carrega o `lua51.dll` do PoB pelo koffi) e `poeguia.lua` (ponte que devolve os números) |
+| `vendor/motor-pob/` | PoB 0.23.1 baixado por `scripts/preparar-motor-pob.mjs` (fora do git; vai no instalador, fora do asar) |
+| `src/app/pages/build/` | Tela: Resumo, Equipamento (boneco), Gemas, Passivas, Minhas builds, De onde lê |
+
+`npm run preparar-build` baixa o motor e gera `electron/build.cjs`; `dev`, `app`, `dist` e `dist:teste` já rodam ele antes.
+Sem `electron/build.cjs`, o resto do app abre normalmente e a aba avisa. Dados em `userData`: `builds-salvas.json`, `build-config.json`
+e a pasta `arte/` (cache das imagens). Os testes que rodam o PoB de verdade precisam do motor baixado (senão são pulados);
+`npm run gravar-calculos` regrava os números esperados quando o PoB mudar de versão.
+
 ## Angular (`src/app/`)
 
 | Pasta | Conteúdo |

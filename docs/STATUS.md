@@ -11,6 +11,12 @@ Outros documentos: [README](../README.md) (o que o app faz) · [ARQUITETURA](ARQ
 [REGRAS](REGRAS.md) (privacidade, git, anti-cheat, como trabalhar) · [SEGURANCA](SEGURANCA.md) · [PRIVACIDADE](PRIVACIDADE.md) ·
 [TWITCH_STATUS](TWITCH_STATUS.md) · `docs/releases/` (notas de cada versão).
 
+> Fork pessoal (30/11/2026): nova aba **Build**, trazida do poeGuia. Importa builds (pobb.in, poe.ninja, Maxroll, Mobalytics, poe2db, pastebin, rentry ou código PoB),
+> lê o seu personagem da pasta de builds do Path of Building (PoE 2) e compara com a build seguida: Resumo (defesas contra o mínimo da fase + próximos passos),
+> Equipamento (boneco do inventário com cada mod marcado), Gemas, Passivas, Minhas builds e De onde lê. Os cálculos usam o próprio PoB 0.23.1 sem interface
+> (`vendor/motor-pob`). Detalhes em [ARQUITETURA.md](ARQUITETURA.md#aba-build-motor-do-path-of-building). 125 testes (`npm test`).
+> Pendente: árvore de passivas desenhada; HUD de próximos passos e filtro de loot da build (existem no poeGuia, ainda não portados).
+
 > 0.4.16: a janela da omnikey (CapsLock) deixou de inspecionar itens e passou a mostrar 4 botões grandes: Wiki, PoE2DB, Modificadores e Craft of Exile (abre já com o item, pelo parâmetro `eimport`, testado no site). Waystones continuam abrindo o painel de map-info.
 
 > 0.4.17: alarme com overlay por cima do jogo (arrastar, pausar, parar, reiniciar, fechar no X), notas fixas no jogo (alfinete na nota) e ícones na tabela de preços (Ferramentas). Janelas novas: `widget/alarm` e `widget/note` (`electron/main.cjs`, `core/widget-sync.service.ts`). Posições salvas em `widgets.json`.
