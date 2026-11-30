@@ -68,7 +68,7 @@
             <p class="set-group">{{ bl.chave | t }}</p>
             <ul class="mods-build">
               @for (m of bl.linhas; track $index) {
-                <li>{{ m.texto }}</li>
+                <li [title]="m.texto">{{ b.mod(m.texto) }}</li>
               }
             </ul>
           }
@@ -88,7 +88,7 @@
             @for (m of d.mods; track $index) {
               <li [class.falta]="!m.tem">
                 <app-marca [tem]="m.tem" />
-                <span class="txt">{{ m.texto }}</span>
+                <span class="txt" [title]="m.texto">{{ b.mod(m.texto) }}</span>
                 <span class="seu">{{ m.valor !== null ? ('build.gear.yours' | t: { v: m.valor }) : ('build.gear.missingShort' | t) }}</span>
               </li>
             }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { compararEquipamento } from '../../core/build/acompanhamento/equipamento';
 import type { ConjuntoDaBuild } from '../../core/build/build/importar-build';
@@ -44,12 +44,16 @@ export class MinhasBuildsComponent {
   constructor() {
     this.b.iniciar();
     void this.b.recarregarLista();
-    // Sem nada aberto, mostra a build que você segue (já calculada, não precisa do PoB de novo).
-    const r = this.b.estado()?.referencia;
-    if (!this.b.aberta() && r?.tipo === 'pronta') {
-      this.b.aberta.set(r.build);
-      this.abriuNova();
-    }
+    // Sem nada aberto, mostra a build que você segue (já calculada, não precisa do PoB de novo), também quando
+    // o estado chega depois de a tela abrir.
+    effect(() => {
+      const r = this.b.estado()?.referencia;
+      if (r?.tipo !== 'pronta' || untracked(() => this.b.aberta())) return;
+      untracked(() => {
+        this.b.aberta.set(r.build);
+        this.abriuNova();
+      });
+    });
   }
 
   protected async importar(): Promise<void> {

@@ -145,7 +145,7 @@ export class VisaoGeralComponent {
       case 'unico':
         return this.i18n.t('build.step.unico', { nome: p.nome });
       case 'mod':
-        return this.i18n.t('build.step.mod', { slot: this.b.nomeDoSlot(p.slot), texto: p.texto });
+        return this.i18n.t('build.step.mod', { slot: this.b.nomeDoSlot(p.slot), texto: this.b.mod(p.texto) });
       case 'outra-skill':
         return this.i18n.t('build.step.outra', { gema: p.gema });
     }

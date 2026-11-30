@@ -9,6 +9,7 @@ import type { NumerosDoConjunto } from '../../core/build/motor-pob/motor-pob';
 import { fasesDoJogo } from '../../core/build/fases/fases';
 import { bridge } from '../../core/bridge';
 import { DataService } from '../../core/data.service';
+import { modEmPortugues, montarModsEmPortugues, type ModsEmPortugues } from '../../core/build/itens/mods-pt';
 import { I18n } from '../../core/i18n/i18n';
 
 export type Contagem = { tem: number; total: number };
@@ -85,6 +86,9 @@ export class BuildService {
   readonly mostrarFalta = signal(lerPreferencia());
 
   private iniciado = false;
+  /** Os mods dos itens em português (lista do site de trade nas duas línguas); carrega uma vez, com o app em português. */
+  private readonly modsPt = signal<ModsEmPortugues | null>(null);
+  private carregandoModsPt = false;
 
   mudarMostrarFalta(ligado: boolean): void {
     this.mostrarFalta.set(ligado);
@@ -194,6 +198,29 @@ export class BuildService {
   /** Só o nome no idioma do app (para frases). */
   nomeCurtoDaGema(g: GemaExplicada): string {
     return g.nomePt && this.i18n.lang() === 'pt-BR' ? g.nomePt : g.nomeIngles;
+  }
+
+  /** O mod do item no idioma do app; sem tradução conhecida (ou ainda carregando), fica o texto em inglês. */
+  mod(texto: string): string {
+    if (this.i18n.lang() !== 'pt-BR') return texto;
+    const mapa = this.modsPt();
+    if (!mapa) {
+      this.carregarModsPt();
+      return texto;
+    }
+    return modEmPortugues(texto, mapa) ?? texto;
+  }
+
+  private carregarModsPt(): void {
+    if (this.carregandoModsPt) return;
+    this.carregandoModsPt = true;
+    void Promise.all([bridge.price.data(), bridge.price.statsPt()])
+      .then(([en, pt]) => {
+        if (en.ok && pt.ok) this.modsPt.set(montarModsEmPortugues(en.data.stats as never, pt.data.stats as never));
+        // Sem internet: tenta de novo na próxima vez que um mod aparecer.
+        else this.carregandoModsPt = false;
+      })
+      .catch(() => (this.carregandoModsPt = false));
   }
 
   nomeDaGema(g: GemaExplicada): string {

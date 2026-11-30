@@ -33,7 +33,7 @@
   @for (bloco of blocos(); track bloco.tipo) {
     <ul class="mods" [class]="bloco.tipo">
       @for (l of bloco.linhas; track $index) {
-        <li [class]="'m-' + l.tipo">{{ l.texto }}</li>
+        <li [class]="'m-' + l.tipo">{{ b.mod(l.texto) }}</li>
       }
     </ul>
   }

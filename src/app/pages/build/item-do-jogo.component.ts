@@ -108,7 +108,7 @@ export class IconeDaGemaComponent {
   host: { '[class]': "'r-' + tipo() + ' ' + lado()" },
 })
 export class IconeDoItemComponent {
-  private b = inject(BuildService);
+  protected b = inject(BuildService);
   readonly item = input.required<ItemEquipado>();
   readonly tamanho = input(64);
 
