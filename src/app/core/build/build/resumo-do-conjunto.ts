@@ -17,8 +17,6 @@ const nomeDoDanoAoLongoDoTempo = {
 
 const DANO_RELEVANTE = 0.05
 
-const numero = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 0 })
-
 function juntar(partes: string[]): string {
   return partes.length <= 1 ? partes.join('') : `${partes.slice(0, -1).join(', ')} e ${partes[partes.length - 1]}`
 }
@@ -46,7 +44,7 @@ export function descreverDano({ dps, danoDeLacaios, fontesDeDano }: NumerosDoCon
   // Dano ao longo do tempo muito pequeno perto do total só confunde.
   const relevantes = fontesDeDano.aoLongoDoTempo.filter((d) => d.dps >= dps * DANO_RELEVANTE)
   if (relevantes.length > 0) {
-    const partes = relevantes.map((d) => `${nomeDoDanoAoLongoDoTempo[d.tipo]} (${numero.format(d.dps)} por segundo)`)
+    const partes = relevantes.map((d) => nomeDoDanoAoLongoDoTempo[d.tipo])
     frases.push(`Dano ao longo do tempo: ${juntar(partes)}`)
   }
   return frases
@@ -108,12 +106,20 @@ export function explicarGemas({ gruposDeGemas, skillPrincipal }: NumerosDoConjun
     }
   }
 
-  const grupos = [...gruposDeGemas.filter((g) => g.principal), ...gruposDeGemas.filter((g) => !g.principal)].flatMap((grupo) => {
+  // A mesma skill em mais de um grupo vira um grupo só, com os suportes de todos (sem repetir).
+  const grupos: GemasDoConjunto['grupos'] = []
+  for (const grupo of [...gruposDeGemas.filter((g) => g.principal), ...gruposDeGemas.filter((g) => !g.principal)]) {
     const skill = grupo === grupoPrincipal && gemaPrincipal ? gemaPrincipal : grupo.gemas.find((g) => !g.suporte)
-    if (!skill) return []
+    if (!skill) continue
+    const explicada = explicarGema(skill, base)
     const suportes = grupo.gemas.filter((g) => g.suporte).map((g) => explicarGema(g, base))
-    return [{ principal: grupo.principal, skill: explicarGema(skill, base), suportes }]
-  })
+    const mesmo = grupos.find((g) => g.skill.nomeIngles === explicada.nomeIngles)
+    if (!mesmo) {
+      grupos.push({ principal: grupo.principal, skill: explicada, suportes })
+      continue
+    }
+    for (const s of suportes) if (!mesmo.suportes.some((x) => x.nomeIngles === s.nomeIngles)) mesmo.suportes.push(s)
+  }
 
   return {
     grupos,

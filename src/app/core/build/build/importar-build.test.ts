@@ -269,7 +269,7 @@ describe('importar build', () => {
       expect(dano).toEqual([
         'Dano de golpes: frio (80%) e físico (20%)',
         '60% do dano físico vira dano de frio',
-        'Dano ao longo do tempo: queimadura (1.500 por segundo)',
+        'Dano ao longo do tempo: queimadura',
       ])
     })
 
@@ -404,6 +404,25 @@ describe('importar build', () => {
       expect(gemas.grupos.map((g) => [g.principal, g.skill.nomeIngles, g.skill.papel, g.suportes.map((x) => x.explicacao)])).toEqual([
         [true, 'Ice Nova', 'dano', []],
         [false, 'Blink', 'movimento', ['Aumenta a área.']],
+      ])
+    })
+
+    it('a mesma skill em dois grupos aparece uma vez, com os suportes dos dois', async () => {
+      const gemas = await gemasDoConjunto([
+        { principal: true, gemas: [{ id: ID('SkillGemIceNova'), nome: 'Ice Nova', suporte: false }] },
+        { principal: false, gemas: [{ id: ID('SkillGemBlinkReservation'), nome: 'Blink', suporte: false }] },
+        {
+          principal: false,
+          gemas: [
+            { id: ID('SkillGemBlinkReservation'), nome: 'Blink', suporte: false },
+            { id: ID('SkillGemMagnifiedAreaSupport'), nome: 'Magnified Area I', suporte: true },
+          ],
+        },
+      ])
+
+      expect(gemas.grupos.map((g) => [g.skill.nomeIngles, g.suportes.map((x) => x.nomeIngles)])).toEqual([
+        ['Ice Nova', []],
+        ['Blink', ['Magnified Area I']],
       ])
     })
 

@@ -104,7 +104,7 @@ export class BuildComponent {
       indice: i,
       titulo: this.b.tituloDaEtapa(c, i),
       chave: c.titulo ?? '',
-      meta: { fase: this.b.nomeDaFase(c.fase), n: c.nivel },
+      fase: this.b.nomeDaFase(c.fase),
       on: i === (e?.indice ?? 0),
       doSeuAto: i === e?.automatica,
     }));
@@ -155,9 +155,10 @@ export class BuildComponent {
       });
   }
 
-  /** Clicar na etapa do seu ato volta a seguir o ato; qualquer outra fica fixa. */
-  protected escolherEtapa(indice: number, chave: string): void {
-    void this.b.escolherEtapa(indice === this.b.etapa()?.automatica ? null : chave);
+  /** Escolher a etapa do seu ato volta a seguir o ato; qualquer outra fica fixa. */
+  protected escolherPorIndice(indice: number): void {
+    const x = this.etapas()[indice];
+    if (x) void this.b.escolherEtapa(indice === this.b.etapa()?.automatica ? null : x.chave);
   }
 
   protected irPara(destino: Destino | Aba): void {

@@ -98,10 +98,6 @@
 
     <section class="card painel">
       <h3 class="titulo">{{ 'build.open.damage' | t }}</h3>
-      <p class="grande-num">
-        {{ formatar(conjunto().dps) }}
-        <small>{{ (conjunto().danoDeLacaios ? 'build.num.dpsMinions' : 'build.num.dps') | t }}</small>
-      </p>
       <ul class="frases">
         @for (f of conjunto().dano; track $index) {
           <li>{{ f }}</li>

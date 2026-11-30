@@ -54,18 +54,21 @@
                 }
               </p>
             </div>
-            @if (b.personagem()) {
-              <label class="switch falta">
-                <input type="checkbox" [checked]="b.mostrarFalta()" (change)="b.mudarMostrarFalta($any($event.target).checked)" />
-                {{ 'build.hero.showMissing' | t }}
-              </label>
-            }
           </div>
 
-          @if (etapas().length > 1) {
-            <div class="etapas-cab">
-              <span class="eyebrow">{{ 'build.stage.title' | t }}</span>
-              <span class="nota">
+          <div class="controles">
+            @if (etapas().length > 1) {
+              <label class="etapa-campo">
+                <span class="eyebrow">{{ 'build.stage.title' | t }}</span>
+                <select (change)="escolherPorIndice(+$any($event.target).value)">
+                  @for (x of etapas(); track x.indice) {
+                    <option [value]="x.indice" [selected]="x.on">
+                      {{ x.titulo }} · {{ x.fase }}{{ x.doSeuAto ? ' · ' + ('build.stage.yourAct' | t) : '' }}
+                    </option>
+                  }
+                </select>
+              </label>
+              <p class="etapa-nota">
                 @if (b.etapa()?.manual) {
                   {{ 'build.stage.fixed' | t }}
                   <button class="link-btn" (click)="b.escolherEtapa(null)">{{ 'build.stage.backToAct' | t }}</button>
@@ -74,20 +77,15 @@
                 } @else {
                   {{ 'build.stage.autoLevel' | t }}
                 }
-              </span>
-            </div>
-            <div class="etapas" role="group" [attr.aria-label]="'build.stage.title' | t">
-              @for (x of etapas(); track x.indice) {
-                <button [class.on]="x.on" [attr.aria-pressed]="x.on" (click)="escolherEtapa(x.indice, x.chave)">
-                  <span class="t">{{ x.titulo }}</span>
-                  <small>{{ 'build.open.setMeta' | t: x.meta }}</small>
-                  @if (x.doSeuAto) {
-                    <span class="seu-ato">{{ 'build.stage.yourAct' | t }}</span>
-                  }
-                </button>
-              }
-            </div>
-          }
+              </p>
+            }
+            @if (b.personagem()) {
+              <label class="switch falta">
+                <input type="checkbox" [checked]="b.mostrarFalta()" (change)="b.mudarMostrarFalta($any($event.target).checked)" />
+                {{ 'build.hero.showMissing' | t }}
+              </label>
+            }
+          </div>
         </header>
 
         @if (aba() !== 'visao') {

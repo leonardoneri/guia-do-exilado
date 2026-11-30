@@ -8,8 +8,9 @@ import { IconeDaGemaComponent, MarcaComponent } from './item-do-jogo.component';
 type Grupo = GemasDoConjunto['grupos'][number];
 
 /**
- * Gemas da etapa: cada skill da build (a principal primeiro, em destaque) com o que ela faz e os suportes
- * ligados nela. Com `suas` (as gemas que você tem), marca cada gema com tem/falta.
+ * Gemas da etapa, como os links do jogo: a skill num encaixe maior e os suportes ligados abaixo dela por um fio,
+ * cada um com o que faz. A skill principal vem primeiro, ocupando a largura toda. Com `suas` (as gemas que você
+ * tem), marca cada gema com tem/falta.
  */
 @Component({
   selector: 'app-build-gemas',
@@ -19,54 +20,47 @@ type Grupo = GemasDoConjunto['grupos'][number];
     @if (grupos().length === 0) {
       <section class="card painel"><p class="nota">{{ 'build.gems.empty' | t }}</p></section>
     } @else {
-      <div class="grupos-gemas">
+      <section class="card links">
         @for (g of grupos(); track $index) {
-          <section class="card painel grupo-gema" [class.principal]="g.principal">
-            <div class="skill-topo">
-              <app-icone-gema [nome]="g.skill.nomeIngles" [tamanho]="g.principal ? 56 : 44" />
-              <div class="skill-nome">
-                <span class="eyebrow">{{ papel(g) | t }}</span>
-                <strong [class.falta-txt]="tem(g.skill) === false">{{ b.nomeDaGema(g.skill) }}</strong>
+          <article class="link" [class.principal]="g.principal">
+            <div class="no skill" [class.falta]="tem(g.skill) === false">
+              <span class="soquete grande"><app-icone-gema [nome]="g.skill.nomeIngles" [tamanho]="g.principal ? 46 : 38" /></span>
+              <div class="txt">
+                <span class="papel">{{ papel(g) | t }}</span>
+                <h4>{{ b.nomeDaGema(g.skill) }}</h4>
+                @if (g.skill.explicacao) {
+                  <p class="exp">
+                    @if (g.skill.descricaoOficial) {
+                      <em>{{ 'build.open.officialDesc' | t }} </em>
+                    }
+                    {{ g.skill.explicacao }}
+                  </p>
+                }
+                @if (g.skill.comoUsar) {
+                  <p class="como-usar"><b>{{ 'build.open.howToUse' | t }}</b> {{ g.skill.comoUsar }}</p>
+                }
               </div>
-              @if (tem(g.skill)) {
-                <app-marca [tem]="true" [tamanho]="22" />
-              } @else if (tem(g.skill) === false) {
-                <span class="falta-chip">{{ 'build.gems.notYet' | t }}</span>
+              @if (tem(g.skill) !== null) {
+                <span class="estado" [class.ok]="tem(g.skill)">{{ (tem(g.skill) ? 'build.gems.have' : 'build.gems.notYet') | t }}</span>
               }
             </div>
-            @if (g.skill.explicacao) {
-              <p class="exp">
-                @if (g.skill.descricaoOficial) {
-                  <em>{{ 'build.open.officialDesc' | t }} </em>
+            @for (s of g.suportes; track $index) {
+              <div class="no sup" [class.falta]="tem(s) === false">
+                <span class="soquete"><app-icone-gema [nome]="s.nomeIngles" [tamanho]="26" /></span>
+                <div class="txt">
+                  <span class="sup-nome">{{ b.nomeDaGema(s) }}</span>
+                  @if (s.explicacao) {
+                    <span class="sup-exp" [title]="s.explicacao">{{ s.explicacao }}</span>
+                  }
+                </div>
+                @if (tem(s) !== null) {
+                  <app-marca [tem]="tem(s)!" [tamanho]="16" />
                 }
-                {{ g.skill.explicacao }}
-              </p>
+              </div>
             }
-            @if (g.skill.comoUsar) {
-              <p class="como-usar"><b>{{ 'build.open.howToUse' | t }}</b> {{ g.skill.comoUsar }}</p>
-            }
-            @if (g.suportes.length) {
-              <p class="set-group">{{ 'build.gems.linked' | t: { n: g.suportes.length } }}</p>
-              <ul class="sup-lista">
-                @for (s of g.suportes; track $index) {
-                  <li [class.falta]="tem(s) === false">
-                    <app-icone-gema [nome]="s.nomeIngles" [tamanho]="32" />
-                    <div>
-                      <span class="sup-nome">{{ b.nomeDaGema(s) }}</span>
-                      @if (s.explicacao) {
-                        <span class="sup-exp">{{ s.explicacao }}</span>
-                      }
-                    </div>
-                    @if (tem(s) !== null) {
-                      <app-marca [tem]="tem(s)!" [tamanho]="18" />
-                    }
-                  </li>
-                }
-              </ul>
-            }
-          </section>
+          </article>
         }
-      </div>
+      </section>
     }
   `,
   styleUrl: './telas.scss',

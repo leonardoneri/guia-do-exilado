@@ -27,7 +27,6 @@ export class ResumoComponent {
   private numero = computed(() => new Intl.NumberFormat(this.i18n.lang(), { maximumFractionDigits: 0 }));
   protected readonly bem = computed(() => this.guia().veredito.pontosFracos.length === 0);
   protected readonly fase = computed(() => this.b.nomeDaFase(this.guia().fase.id));
-  protected readonly dps = computed(() => this.numero().format(this.personagem().dps));
 
   protected readonly linhas = computed(() => {
     const { veredito } = this.guia();

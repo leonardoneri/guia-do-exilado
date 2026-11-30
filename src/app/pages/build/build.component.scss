@@ -216,83 +216,40 @@
     color: var(--text-2);
   }
 }
-.falta {
-  flex: none;
-  font-size: var(--fs-sm);
-}
-
-.etapas-cab {
+/* Linha de controles do cabeçalho: a etapa (select) e o botão de comparar */
+.controles {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 14px;
-  margin: 18px 0 10px;
-  padding-top: 14px;
+  align-items: flex-end;
+  gap: 10px 22px;
+  margin-top: 18px;
+  padding-top: 16px;
   border-top: 1px solid var(--line);
-  .nota {
-    color: var(--muted);
-    font-size: var(--fs-sm);
-  }
-  .link-btn {
-    margin-left: 6px;
+}
+.etapa-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  select {
+    min-width: 20rem;
+    max-width: 100%;
+    color: var(--title);
+    font-size: var(--fs-md);
   }
 }
-.etapas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  button {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1px;
-    flex: none;
-    max-width: 15rem;
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    background: transparent;
-    color: var(--text-2);
-    text-align: left;
-    cursor: pointer;
-    transition:
-      border-color 0.15s,
-      background 0.15s,
-      color 0.15s;
-    .t {
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      font-size: var(--fs-sm);
-    }
-    small {
-      color: var(--muted);
-      font-size: var(--fs-xs);
-    }
-    &:hover {
-      border-color: var(--line-2);
-      color: var(--text);
-    }
-    &.on {
-      border-color: #7a5a35;
-      background: #2d2116;
-      color: #f4d9b0;
-    }
-    &:focus-visible {
-      outline: 2px solid var(--copper-2);
-      outline-offset: 2px;
-    }
+.etapa-nota {
+  flex: 1 1 14rem;
+  margin: 0 0 9px;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  .link-btn {
+    margin-left: 4px;
   }
-  .seu-ato {
-    margin-top: 3px;
-    padding: 0 7px;
-    border-radius: 999px;
-    border: 1px solid rgba(194, 122, 67, 0.5);
-    color: var(--copper-2);
-    font-size: var(--fs-xs);
-  }
+}
+.falta {
+  margin: 0 0 8px auto;
+  font-size: var(--fs-sm);
 }
 
 .secao-head {

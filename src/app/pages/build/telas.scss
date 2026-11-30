@@ -825,23 +825,6 @@ textarea,
   margin-top: 12px;
 }
 
-.grande-num {
-  display: flex;
-  flex-direction: column;
-  margin: 4px 0 12px;
-  font-family: var(--font-title);
-  font-size: var(--fs-2xl);
-  font-weight: 600;
-  color: var(--copper-2);
-  font-variant-numeric: tabular-nums;
-  line-height: 1.1;
-  small {
-    font-family: var(--font-body);
-    font-size: var(--fs-sm);
-    font-weight: 400;
-    color: var(--muted);
-  }
-}
 .def-linha {
   margin: 8px 0 0;
   color: var(--text-2);
@@ -903,73 +886,168 @@ textarea,
   }
 }
 
-/* ===== Gemas da build (com explicação) ===== */
-.grupos-gemas {
+/* ===== Gemas da build: os links do jogo (encaixe da skill e suportes ligados por um fio) ===== */
+.links {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr));
-  gap: 18px;
-  align-items: start;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
+  column-gap: 44px;
+  padding: 6px 28px 10px;
 }
-.grupo-gema {
+.link {
+  padding: 20px 0 18px;
+  border-top: 1px solid var(--line);
   &.principal {
     grid-column: 1 / -1;
-    border-color: rgba(194, 122, 67, 0.45);
-    .skill-nome strong {
-      color: var(--copper-2);
+    border-top: none;
+    .txt h4 {
       font-size: var(--fs-xl);
+      color: var(--copper-2);
+    }
+    .exp,
+    .como-usar {
+      max-width: 72ch;
     }
   }
-  .skill-topo {
-    margin-top: 0;
-  }
-  .set-group {
-    margin-top: 16px;
+  &.principal + .link,
+  &.principal + .link + .link {
+    border-top-color: var(--line-2);
   }
 }
-.falta-chip {
+
+/* Cada nó: encaixe numa coluna fixa, texto ao lado. O fio liga o centro dos encaixes. */
+.no {
+  --col: 56px;
+  --centro: 31px;
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--col) minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: 14px;
+  padding: 4px 0;
+  &.sup {
+    --centro: 21px;
+    align-items: center;
+    padding: 3px 0;
+  }
+  &:not(:last-child)::after,
+  & + .no::before {
+    content: '';
+    position: absolute;
+    left: calc(var(--col) / 2 - 1px);
+    width: 2px;
+    background: linear-gradient(180deg, var(--copper-dim), rgba(125, 78, 44, 0.55));
+  }
+  &:not(:last-child)::after {
+    top: var(--centro);
+    bottom: 0;
+  }
+  & + .no::before {
+    top: 0;
+    height: var(--centro);
+  }
+  > app-marca {
+    align-self: center;
+  }
+  > .estado {
+    align-self: start;
+    margin-top: 24px;
+  }
+}
+.link.principal .no.skill {
+  --centro: 35px;
+}
+
+.soquete {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1px solid var(--line-2);
+  background: radial-gradient(circle at 50% 38%, #221c16, #0c0a09 72%);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
+  &.grande {
+    width: 54px;
+    height: 54px;
+    border-color: var(--copper-dim);
+    box-shadow:
+      inset 0 1px 4px rgba(0, 0, 0, 0.7),
+      0 0 0 3px rgba(194, 122, 67, 0.08);
+  }
+}
+.link.principal .soquete.grande {
+  width: 62px;
+  height: 62px;
+  border-color: var(--copper);
+  box-shadow:
+    inset 0 1px 4px rgba(0, 0, 0, 0.7),
+    0 0 18px rgba(227, 154, 91, 0.18);
+}
+
+.no .txt {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding-top: 2px;
+  h4 {
+    margin: 0;
+    font-family: var(--font-title);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--title);
+  }
+  .exp {
+    margin-top: 8px;
+  }
+  .como-usar {
+    margin-top: 10px;
+  }
+}
+.no.skill {
+  margin-bottom: 6px;
+}
+.papel {
+  font-family: var(--font-title);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.sup-nome {
+  color: var(--text);
+}
+.link.principal .no.sup {
+  grid-template-columns: var(--col) minmax(0, 1fr) auto;
+}
+
+/* Comparando: o que falta fica apagado, com o encaixe tracejado em vermelho */
+.no.falta {
+  .soquete {
+    border: 1px dashed rgba(236, 106, 90, 0.7);
+    app-icone-gema {
+      opacity: 0.45;
+      filter: grayscale(0.6);
+    }
+  }
+  h4,
+  .sup-nome {
+    color: var(--text-2);
+  }
+}
+.estado {
   padding: 2px 10px;
   border-radius: 999px;
   border: 1px solid rgba(236, 106, 90, 0.45);
   color: #f3b2a8;
   font-size: var(--fs-xs);
   white-space: nowrap;
-}
-.sup-lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  li {
-    display: grid;
-    grid-template-columns: 32px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 12px;
-    padding: 7px 8px;
-    border-radius: 8px;
-    border: 1px solid transparent;
-    & + li {
-      margin-top: 2px;
-    }
-    > div {
-      display: flex;
-      flex-direction: column;
-      gap: 1px;
-      min-width: 0;
-    }
-    &.falta {
-      border-color: rgba(236, 106, 90, 0.25);
-      background: rgba(236, 106, 90, 0.05);
-    }
-  }
-  .sup-nome {
-    color: var(--text);
-  }
-}
-.grupo-gema.principal .sup-lista {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
-  gap: 2px 18px;
-  li + li {
-    margin-top: 0;
+  &.ok {
+    border-color: rgba(127, 209, 139, 0.45);
+    color: var(--ok);
   }
 }
 
