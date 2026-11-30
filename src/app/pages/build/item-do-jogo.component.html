@@ -5,9 +5,19 @@
 
 <div class="cartao-item" role="tooltip">
   <header>
-    <div class="nome">{{ titulo() }}</div>
+    <div class="nome">
+      {{ titulo() }}
+      @if (tituloPt(); as pt) {
+        <span class="pt">· {{ pt }}</span>
+      }
+    </div>
     @if (duplo()) {
-      <div class="base">{{ item().base }}</div>
+      <div class="base">
+        {{ item().base }}
+        @if (basePt(); as pt) {
+          <span class="pt">· {{ pt }}</span>
+        }
+      </div>
     }
     @if (item().qualidade || item().nivelDoItem) {
       <div class="meta">

@@ -48,9 +48,14 @@
           <app-icone-item [item]="d.item" [tamanho]="72" />
           <div>
             <span class="eyebrow">{{ b.nomeDoSlot(atual()!.e.slot) }}</span>
-            <h3 class="nome-item" [class]="'r-' + d.raridade">{{ d.titulo }}</h3>
+            <h3 class="nome-item" [class]="'r-' + d.raridade">
+              {{ d.titulo }}
+              @if (d.tituloPt) {
+                <span class="nome-pt">· {{ d.tituloPt }}</span>
+              }
+            </h3>
             @if (d.base) {
-              <p class="nota">{{ d.base }}</p>
+              <p class="nota">{{ d.base }}{{ d.basePt ? ' · ' + d.basePt : '' }}</p>
             }
             @if (!d.daBuild) {
               <p class="nota">{{ 'build.gear.notUsed' | t }}</p>

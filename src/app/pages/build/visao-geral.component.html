@@ -11,14 +11,6 @@
               </span>
             }
           </div>
-          <ul class="itens-da-etapa">
-            @for (x of itens(); track x.item.slot) {
-              <li>
-                <small>{{ b.nomeDoSlot(x.item.slot) }}</small>
-                <b [class]="'r-' + x.raridade">{{ x.titulo }}</b>
-              </li>
-            }
-          </ul>
         </div>
         <button class="link-btn" (click)="ir.emit('equipamento')">{{ 'build.ov.seeGear' | t }} →</button>
       </section>

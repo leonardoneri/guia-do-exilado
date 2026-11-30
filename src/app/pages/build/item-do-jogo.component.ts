@@ -1,7 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { arteDaGema, arteDaRuna, arteDoItem } from '../../core/build/itens/arte';
 import type { ItemEquipado, LinhaDeMod } from '../../core/build/motor-pob/motor-pob';
 import { TPipe } from '../../core/i18n/i18n';
+import { BuildService } from './build.service';
 
 export type Raridade = 'normal' | 'magic' | 'rare' | 'unique';
 
@@ -107,6 +108,7 @@ export class IconeDaGemaComponent {
   host: { '[class]': "'r-' + tipo() + ' ' + lado()", '[class.preencher]': 'preencher()' },
 })
 export class IconeDoItemComponent {
+  private b = inject(BuildService);
   readonly item = input.required<ItemEquipado>();
   readonly tamanho = input(64);
   /** Ocupa o espaço todo do pai (os lugares do boneco do inventário têm tamanhos diferentes). */
@@ -114,6 +116,13 @@ export class IconeDoItemComponent {
 
   protected readonly tipo = computed(() => raridade(this.item()));
   protected readonly titulo = computed(() => tituloDoItem(this.item()));
+  /** Nomes em português ao lado dos em inglês: o do único (ou da base, no item comum) e o da base. */
+  protected readonly tituloPt = computed(() => {
+    const t = this.tipo();
+    if (t === 'unique') return this.b.nomeDoItemPt(this.titulo(), 'uniques');
+    return this.titulo() === (this.item().base ?? this.item().nome) ? this.b.nomeDoItemPt(this.titulo(), 'bases') : null;
+  });
+  protected readonly basePt = computed(() => this.b.nomeDoItemPt(this.item().base, 'bases'));
   protected readonly duplo = computed(() => {
     const i = this.item();
     return (this.tipo() === 'rare' || this.tipo() === 'unique') && !!i.base && i.base !== this.titulo();

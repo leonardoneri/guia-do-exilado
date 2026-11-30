@@ -8,7 +8,7 @@ import { I18n, TPipe } from '../../core/i18n/i18n';
 import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento } from './build.service';
 import { LUGAR_NO_BONECO } from './equipamento.component';
 import { LinkDeGemasComponent } from './gemas.component';
-import { IconeDoItemComponent, raridade, tituloDoItem } from './item-do-jogo.component';
+import { IconeDoItemComponent } from './item-do-jogo.component';
 
 export type TelaDaBuild = 'gemas' | 'equipamento' | 'passivas' | 'progresso';
 
@@ -16,7 +16,7 @@ const ORDEM_DOS_TIPOS: TipoDeDano[] = ['fisico', 'fogo', 'frio', 'raio', 'caos']
 
 /**
  * Visão geral da etapa, no jeito de um guia de build (Mobalytics): à esquerda, as skills com os suportes ao lado
- * e os itens que a build usa na etapa, só ícone e nome (o resto no cartão ao passar o mouse); à direita, o perfil
+ * e os itens que a build usa na etapa no boneco do inventário (nome e mods no cartão ao passar o mouse); à direita, o perfil
  * da etapa (tipo de dano, defesa, atributos). O que falta só aparece com "Mostrar o que me falta".
  */
 @Component({
@@ -44,7 +44,7 @@ export class VisaoGeralComponent {
     this.conjunto()
       .itens.filter((i) => ORDEM_DOS_SLOTS.includes(i.slot) && LUGAR_NO_BONECO[i.slot])
       .sort((a, b) => ORDEM_DOS_SLOTS.indexOf(a.slot) - ORDEM_DOS_SLOTS.indexOf(b.slot))
-      .map((item) => ({ item, lugar: LUGAR_NO_BONECO[item.slot], titulo: tituloDoItem(item), raridade: raridade(item) })),
+      .map((item) => ({ item, lugar: LUGAR_NO_BONECO[item.slot] })),
   );
 
   /** Sem frascos nem talismãs, as duas fileiras de baixo do boneco ficariam vazias. */

@@ -1242,20 +1242,11 @@ textarea,
 .links-da-etapa app-link-de-gemas + app-link-de-gemas {
   border-top: 1px solid var(--line);
 }
-/* Itens da etapa: o boneco do inventário (como na aba Equipamento) e, ao lado, os nomes por lugar */
-.equip-visao {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: 20px 24px;
-  align-items: start;
-  .boneco {
-    --cel: 2.05rem;
-    gap: 5px;
-    padding: 12px;
-    flex: none;
-    &.sem-frascos {
-      grid-template-rows: repeat(6, var(--cel));
-    }
+/* Itens da etapa: o boneco do inventário, como na aba Equipamento (o nome fica no cartão do item) */
+.equip-visao .boneco {
+  --cel: 2.4rem;
+  &.sem-frascos {
+    grid-template-rows: repeat(6, var(--cel));
   }
 }
 .lugar {
@@ -1263,37 +1254,11 @@ textarea,
   min-width: 0;
   min-height: 0;
 }
-.itens-da-etapa {
-  display: grid;
-  align-content: start;
-  gap: 10px 18px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  li {
-    display: flex;
-    flex-direction: column;
-    min-width: 0;
-    line-height: 1.25;
-  }
-  small {
-    color: var(--muted);
-    font-size: var(--fs-xs);
-  }
-  b {
-    overflow: hidden;
-    font-weight: 600;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--title);
-    &.r-magic {
-      color: #9d9dff;
-    }
-    &.r-rare {
-      color: #e8d77a;
-    }
-    &.r-unique {
-      color: #e88a45;
-    }
-  }
+
+/* Nome em português ao lado do inglês, no título do item */
+.nome-pt {
+  font-family: var(--font-body);
+  font-weight: 500;
+  letter-spacing: 0;
+  opacity: 0.8;
 }

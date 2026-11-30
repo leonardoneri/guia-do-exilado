@@ -8,6 +8,7 @@ import type { GemaExplicada } from '../../core/build/gemas/gemas';
 import type { NumerosDoConjunto } from '../../core/build/motor-pob/motor-pob';
 import { fasesDoJogo } from '../../core/build/fases/fases';
 import { bridge } from '../../core/bridge';
+import { DataService } from '../../core/data.service';
 import { I18n } from '../../core/i18n/i18n';
 
 export type Contagem = { tem: number; total: number };
@@ -42,6 +43,7 @@ export function idDaReferencia(referencia: EstadoDaReferencia): string | null {
 @Injectable({ providedIn: 'root' })
 export class BuildService {
   private i18n = inject(I18n);
+  private data = inject(DataService);
 
   readonly estado = signal<EstadoDoAcompanhamento | null>(null);
   readonly lista = signal<ItemDaLista[]>([]);
@@ -182,6 +184,13 @@ export class BuildService {
   }
 
   /** Sempre "nome em português (nome em inglês)"; sem tradução oficial, só o nome em inglês. */
+  /** Nome em português de uma base ou de um único (poe2db), para mostrar ao lado do inglês; null sem tradução. */
+  nomeDoItemPt(ingles: string | null | undefined, tipo: 'bases' | 'uniques'): string | null {
+    if (!ingles || this.i18n.lang() !== 'pt-BR') return null;
+    const pt = this.data.ptName(ingles, tipo);
+    return pt && pt !== ingles ? pt : null;
+  }
+
   nomeDaGema(g: GemaExplicada): string {
     return g.nomePt && this.i18n.lang() === 'pt-BR' ? `${g.nomePt} (${g.nomeIngles})` : g.nomeIngles;
   }

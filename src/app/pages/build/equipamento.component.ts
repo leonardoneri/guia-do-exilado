@@ -86,8 +86,15 @@ export class EquipamentoComponent {
     return {
       item,
       titulo: tituloDoItem(item),
+      tituloPt:
+        r === 'unique'
+          ? this.b.nomeDoItemPt(tituloDoItem(item), 'uniques')
+          : tituloDoItem(item) === (item.base ?? item.nome)
+            ? this.b.nomeDoItemPt(tituloDoItem(item), 'bases')
+            : null,
       raridade: r,
       base: item.base && r !== 'normal' && item.base !== tituloDoItem(item) ? item.base : null,
+      basePt: this.b.nomeDoItemPt(item.base, 'bases'),
       daBuild: !!a.e.daBuild,
       unico: a.e.unico,
       mods: a.e.mods.map((m) => ({ ...m, valor: m.seu ? valorDoMod(m.seu) : null })),
