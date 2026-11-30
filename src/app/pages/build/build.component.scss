@@ -167,73 +167,19 @@
   }
 }
 
-/* Cabeçalho da build seguida: nome, skill principal e as etapas (como as variantes de um guia de build) */
+/* Faixa da build seguida: a etapa (select) e o botão de comparar */
 .hero {
-  position: relative;
   margin-bottom: 22px;
-  padding: 20px 24px 18px;
-  overflow: hidden;
-  &::before {
-    content: '';
-    position: absolute;
-    left: 24px;
-    right: 24px;
-    top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, var(--copper), rgba(194, 122, 67, 0));
-  }
+  padding: 14px 20px;
 }
-.hero-topo {
-  display: flex;
-  align-items: center;
-  gap: 18px;
-}
-.hero-gema {
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 76px;
-  flex: none;
-  border: 1px solid var(--line-2);
-  border-radius: 12px;
-  background: radial-gradient(circle at 50% 40%, rgba(194, 122, 67, 0.14), transparent 70%), #110e0c;
-}
-.hero-txt {
-  min-width: 0;
-  flex: 1;
-  h2 {
-    margin: 2px 0 2px;
-    font-family: var(--font-title);
-    font-size: var(--fs-xl);
-    font-weight: 600;
-    color: var(--title);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  p {
-    margin: 0;
-    color: var(--text-2);
-  }
-}
-/* Linha de controles do cabeçalho: a etapa (select) e o botão de comparar */
 .controles {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px 22px;
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
 }
 .etapa-campo {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  .etapa-rotulo {
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
   select {
     min-width: 17rem;
     max-width: 100%;

@@ -10,7 +10,6 @@ import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipame
 import { EquipamentoComponent } from './equipamento.component';
 import { FontesComponent } from './fontes.component';
 import { GemasComponent } from './gemas.component';
-import { IconeDaGemaComponent } from './item-do-jogo.component';
 import { MinhasBuildsComponent } from './minhas-builds.component';
 import { PassivasComponent } from './passivas.component';
 import { ResumoComponent, type Destino } from './resumo.component';
@@ -43,7 +42,6 @@ const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
   imports: [
     TPipe,
     IconComponent,
-    IconeDaGemaComponent,
     VisaoGeralComponent,
     ResumoComponent,
     EquipamentoComponent,

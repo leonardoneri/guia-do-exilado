@@ -798,15 +798,23 @@ textarea,
     width: 7.5rem;
     text-align: center;
     cursor: help;
-    /* O fio entre um encaixe e o próximo, na altura do centro do encaixe */
-    & + li::before {
+    /* O fio entre um encaixe e o próximo, na altura do centro do encaixe. Cada encaixe desenha a metade
+       dele, dentro do próprio espaço: quando a lista quebra de linha, o fio não sai da caixa. */
+    &:not(:first-child)::before,
+    &:not(:last-child)::after {
       content: '';
       position: absolute;
       top: 20px;
-      right: calc(50% + 20px);
-      width: calc(100% - 40px);
       height: 2px;
       background: var(--copper-dim);
+    }
+    &::before {
+      left: 0;
+      right: calc(50% + 21px);
+    }
+    &::after {
+      left: calc(50% + 21px);
+      right: 0;
     }
   }
   .soquete {
