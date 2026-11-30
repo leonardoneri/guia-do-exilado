@@ -34,6 +34,8 @@ export type Passivas = {
   notaveis: { nome: string; keystone: boolean; ascendencia: boolean }[]
   // Ids de todas as passivas pegas (os da árvore do PoB). Cálculos antigos não têm.
   nos?: number[]
+  // Passivas de atributo pegas e o atributo escolhido em cada uma ("Strength", "Dexterity", "Intelligence").
+  atributos?: { id: number; nome: string }[]
 }
 
 export type TipoDeDano = 'fisico' | 'fogo' | 'frio' | 'raio' | 'caos'

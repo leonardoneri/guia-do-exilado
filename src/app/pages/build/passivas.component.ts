@@ -1,15 +1,21 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import type { ComparacaoDePassivas } from '../../core/build/acompanhamento/comparacao';
-import { resumirArvore, type Arvore, type Passiva } from '../../core/build/arvore/arvore';
+import { atributosDiferentes, proximosPontos, resumirArvore, type Passiva } from '../../core/build/arvore/arvore';
 import { TPipe } from '../../core/i18n/i18n';
-import { ArvoreComponent, carregarArvore } from './arvore.component';
+import { ArvoreComponent } from './arvore.component';
+import { ArvoreService } from './arvore.service';
 import { MarcaComponent } from './item-do-jogo.component';
 
 type Notavel = ComparacaoDePassivas['notaveis'][number];
+type Atributo = { id: number; nome: string };
+
+/** Quantos destinos a lista de próximos pontos mostra; o resto vira "e mais N pontos". */
+const DESTINOS_NA_LISTA = 8;
 
 /**
  * Passivas: a árvore da build como no PoB e, embaixo, os notáveis e keystones. Comparando, a árvore pinta onde
- * você está (o que já pegou igual à build, o que falta e o que pegou fora dela) e as listas levam até cada um.
+ * você está e numera os próximos pontos na ordem sugerida; embaixo, os próximos pontos por destino e o que você
+ * pegou fora da build (inclusive atributo escolhido diferente).
  */
 @Component({
   selector: 'app-build-passivas',
@@ -34,15 +40,22 @@ type Notavel = ComparacaoDePassivas['notaveis'][number];
           @if (comparando()) {
             <li><i class="tem"></i>{{ 'build.tree.state.tem' | t }} <b>{{ resumo()?.tem?.length ?? '' }}</b></li>
             <li><i class="falta"></i>{{ 'build.tree.state.falta' | t }} <b>{{ resumo()?.falta?.length ?? '' }}</b></li>
-            <li><i class="fora"></i>{{ 'build.tree.state.fora' | t }} <b>{{ resumo()?.fora?.length ?? '' }}</b></li>
+            <li><i class="fora"></i>{{ 'build.tree.state.fora' | t }} <b>{{ foraTotal() }}</b></li>
           } @else {
             <li><i class="tem"></i>{{ 'build.tree.state.build' | t }}</li>
           }
         </ul>
       </div>
       @if (nosDaBuild().length) {
-        <app-arvore [daBuild]="nosDaBuild()" [seus]="comparando() ? seusNos() : null" [ascendencia]="ascendencia()" [foco]="foco()" />
-        <p class="nota arvore-ajuda">{{ 'build.tree.help' | t }}</p>
+        <app-arvore
+          [daBuild]="nosDaBuild()"
+          [seus]="comparando() ? seusNos() : null"
+          [ascendencia]="ascendencia()"
+          [foco]="foco()"
+          [numeros]="numeros()"
+          [diferentes]="diferentes()"
+        />
+        <p class="nota arvore-ajuda">{{ (comparando() ? 'build.tree.helpCompare' : 'build.tree.help') | t }}</p>
       } @else {
         <p class="nota">{{ 'build.tree.noData' | t }}</p>
       }
@@ -51,37 +64,67 @@ type Notavel = ComparacaoDePassivas['notaveis'][number];
     @if (resumo(); as r) {
       <div class="arvore-listas">
         <section class="card painel">
-          <h3 class="titulo">{{ 'build.tree.missingTitle' | t }}</h3>
-          @if (r.falta.length === 0) {
+          <h3 class="titulo">{{ 'build.tree.nextTitle' | t }}</h3>
+          @if (destinos().length === 0 && faltaAscendencia().length === 0) {
             <p class="nota">{{ 'build.tree.missingNone' | t }}</p>
           } @else {
-            <ul class="passivas-lista">
-              @for (p of destaques(r.falta); track p.id) {
-                <li>
-                  <button type="button" (click)="focar(p)"><span class="losango" [class.keystone]="p.tipo === 2"></span>{{ p.nome }}</button>
-                </li>
+            @if (destinos().length) {
+              <ol class="proximos">
+                @for (d of destinos().slice(0, limite); track d.de) {
+                  <li>
+                    <span class="faixa">{{ d.de === d.ate ? d.de : d.de + '–' + d.ate }}</span>
+                    <button type="button" (click)="focar(d.alvo)">
+                      <span class="losango" [class.keystone]="d.alvo.tipo === 2"></span>{{ s.nome(d.alvo) }}
+                    </button>
+                    <small>{{ (d.ate - d.de + 1 === 1 ? 'build.tree.onePoint' : 'build.tree.points') | t: { n: d.ate - d.de + 1 } }}</small>
+                  </li>
+                }
+              </ol>
+              @if (pontosDepois(); as n) {
+                <p class="nota">{{ 'build.tree.morePoints' | t: { n } }}</p>
               }
-            </ul>
-            @if (pequenas(r.falta); as n) {
-              <p class="nota">{{ 'build.tree.smallMore' | t: { n } }}</p>
+            }
+            @if (faltaAscendencia().length) {
+              <p class="set-group">{{ 'build.tree.ascMissing' | t }}</p>
+              <ul class="passivas-lista">
+                @for (p of faltaAscendencia(); track p.id) {
+                  <li>
+                    <button type="button" (click)="focar(p)"><span class="losango"></span>{{ s.nome(p) }}</button>
+                  </li>
+                }
+              </ul>
             }
           }
         </section>
         <section class="card painel">
           <h3 class="titulo">{{ 'build.tree.wrongTitle' | t }}</h3>
-          @if (r.fora.length === 0) {
+          @if (foraTotal() === 0) {
             <p class="nota">{{ 'build.tree.wrongNone' | t }}</p>
           } @else {
-            <p class="nota">{{ 'build.tree.wrongExp' | t }}</p>
-            <ul class="passivas-lista fora">
-              @for (p of destaques(r.fora); track p.id) {
-                <li>
-                  <button type="button" (click)="focar(p)"><span class="losango" [class.keystone]="p.tipo === 2"></span>{{ p.nome }}</button>
-                </li>
+            @if (r.fora.length) {
+              <p class="nota">{{ 'build.tree.wrongExp' | t }}</p>
+              <ul class="passivas-lista fora">
+                @for (p of destaques(r.fora); track p.id) {
+                  <li>
+                    <button type="button" (click)="focar(p)"><span class="losango" [class.keystone]="p.tipo === 2"></span>{{ s.nome(p) }}</button>
+                  </li>
+                }
+              </ul>
+              @if (pequenas(r.fora); as n) {
+                <p class="nota">{{ 'build.tree.smallMore' | t: { n } }}</p>
               }
-            </ul>
-            @if (pequenas(r.fora); as n) {
-              <p class="nota">{{ 'build.tree.smallMore' | t: { n } }}</p>
+            }
+            @if (diferentes().length) {
+              <p class="set-group">{{ 'build.tree.attrTitle' | t }}</p>
+              <ul class="atributos-errados">
+                @for (d of diferentes(); track d.id) {
+                  <li>
+                    <button type="button" class="link-btn" (click)="focarId(d.id)">
+                      {{ 'build.tree.attrDiff' | t: { seu: s.nomeEm(d.seu), build: s.nomeEm(d.daBuild) } }}
+                    </button>
+                  </li>
+                }
+              </ul>
             }
           }
         </section>
@@ -100,7 +143,7 @@ type Notavel = ComparacaoDePassivas['notaveis'][number];
                   } @else {
                     <span class="losango" [class.keystone]="n.keystone" aria-hidden="true"></span>
                   }
-                  {{ n.nome }}
+                  {{ s.nomeEm(n.nome) }}
                 </li>
               }
             </ul>
@@ -112,6 +155,9 @@ type Notavel = ComparacaoDePassivas['notaveis'][number];
   styleUrl: './telas.scss',
 })
 export class PassivasComponent {
+  protected s = inject(ArvoreService);
+  protected readonly limite = DESTINOS_NA_LISTA;
+
   readonly passivas = input.required<ComparacaoDePassivas>();
   /** false: só o que a build pega; true: marca o que você já pegou. */
   readonly comparar = input(false);
@@ -120,15 +166,13 @@ export class PassivasComponent {
   /** Ids das suas passivas; null quando o cálculo do seu personagem não tem. */
   readonly seusNos = input<number[] | null>(null);
   readonly ascendencia = input<string | null>(null);
+  readonly atributosDaBuild = input<Atributo[]>([]);
+  readonly seusAtributos = input<Atributo[]>([]);
 
-  private readonly arvore = signal<Arvore | null>(null);
   protected readonly foco = signal<{ id: number } | null>(null);
 
   constructor() {
-    carregarArvore().then(
-      (a) => this.arvore.set(a),
-      () => undefined,
-    );
+    this.s.carregar();
   }
 
   /** A árvore só compara quando você pediu e as suas passivas foram lidas. */
@@ -141,11 +185,43 @@ export class PassivasComponent {
 
   /** Comparando: o que você tem, o que falta e o que está fora da build, pela árvore. */
   protected readonly resumo = computed(() => {
-    const a = this.arvore();
+    const a = this.s.arvore();
     const seus = this.seusNos();
     if (!a || !seus || !this.comparando()) return null;
     return resumirArvore(a, new Set(this.nosDaBuild()), new Set(seus));
   });
+
+  private readonly proximos = computed(() => {
+    const a = this.s.arvore();
+    const seus = this.seusNos();
+    if (!a || !seus || !this.comparando()) return [];
+    return proximosPontos(a, new Set(this.nosDaBuild()), new Set(seus));
+  });
+  protected readonly numeros = computed(() => new Map(this.proximos().map((x) => [x.passiva.id, x.ordem])));
+
+  /** Os próximos pontos agrupados pelo destino: "1–3 → Encarnação Entrópica". */
+  protected readonly destinos = computed(() => {
+    const grupos: { alvo: Passiva; de: number; ate: number }[] = [];
+    for (const x of this.proximos()) {
+      const ultimo = grupos.at(-1);
+      if (ultimo && ultimo.alvo.id === x.alvo.id) ultimo.ate = x.ordem;
+      else grupos.push({ alvo: x.alvo, de: x.ordem, ate: x.ordem });
+    }
+    return grupos;
+  });
+  protected readonly pontosDepois = computed(() => {
+    const resto = this.destinos().slice(DESTINOS_NA_LISTA);
+    return resto.reduce((s, d) => s + d.ate - d.de + 1, 0);
+  });
+  /** A ascendência não entra na ordem (vem dos desafios), mas o que falta dela aparece. */
+  protected readonly faltaAscendencia = computed(() =>
+    (this.resumo()?.falta ?? []).filter((p) => p.ascendencia && (p.tipo === 1 || p.tipo === 2)),
+  );
+
+  protected readonly diferentes = computed(() =>
+    this.comparando() ? atributosDiferentes(this.atributosDaBuild(), this.seusAtributos()) : [],
+  );
+  protected readonly foraTotal = computed(() => (this.resumo()?.fora.length ?? 0) + this.diferentes().length);
 
   /** Keystones, notáveis e encaixes de joia; as pequenas viram só um número. */
   protected destaques(lista: Passiva[]): Passiva[] {
@@ -159,6 +235,9 @@ export class PassivasComponent {
 
   protected focar(p: Passiva) {
     this.foco.set({ id: p.id });
+  }
+  protected focarId(id: number) {
+    this.foco.set({ id });
   }
 
   protected readonly grupos = computed(() => {

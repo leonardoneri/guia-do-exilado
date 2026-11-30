@@ -83,3 +83,82 @@ export function anguloDoArco(a: { x: number; y: number }, b: { x: number; y: num
 
 // O JSON do Lua devolve lista vazia como objeto.
 export const listaDeIds = (nos: unknown): number[] => (Array.isArray(nos) ? nos.filter((x): x is number => typeof x === 'number') : [])
+export const listaDeAtributos = (atributos: unknown): { id: number; nome: string }[] =>
+  Array.isArray(atributos) ? atributos.filter((a) => typeof a?.id === 'number' && typeof a?.nome === 'string') : []
+
+const destaque = (p: Passiva) => p.tipo === 1 || p.tipo === 2 || p.tipo === 3
+
+export type ProximoPonto = { ordem: number; passiva: Passiva; alvo: Passiva }
+
+// A ordem sugerida para gastar os próximos pontos: a partir do que você já tem, vai sempre até a notável
+// (ou keystone, ou encaixe de joia) da build mais perto, pegando em ordem as pequenas do caminho. A ascendência
+// fica de fora (vem dos desafios), e o que não liga com o que você tem não ganha número.
+export function proximosPontos(arvore: Arvore, daBuild: ReadonlySet<number>, seus: ReadonlySet<number>): ProximoPonto[] {
+  const vizinhos = new Map<number, Passiva[]>()
+  for (const l of arvore.ligacoes) {
+    if (l.a.ascendencia || l.b.ascendencia) continue
+    vizinhos.set(l.a.id, [...(vizinhos.get(l.a.id) ?? []), l.b])
+    vizinhos.set(l.b.id, [...(vizinhos.get(l.b.id) ?? []), l.a])
+  }
+  const tem = new Set([...seus].filter((id) => arvore.passivas.has(id)))
+  const falta = new Set(
+    [...daBuild].filter((id) => {
+      const p = arvore.passivas.get(id)
+      return !!p && !p.ascendencia && conta(p) && !tem.has(id)
+    }),
+  )
+
+  const resultado: ProximoPonto[] = []
+  while (falta.size > 0) {
+    // Busca em largura saindo de tudo que você tem, andando só pelo que falta da build.
+    const anterior = new Map<number, number | null>()
+    const fila: number[] = []
+    for (const id of tem) {
+      anterior.set(id, null)
+      fila.push(id)
+    }
+    let alvo: Passiva | null = null
+    let primeiraPequena: Passiva | null = null
+    for (let i = 0; i < fila.length && !alvo; i++) {
+      for (const v of vizinhos.get(fila[i]) ?? []) {
+        if (anterior.has(v.id) || !falta.has(v.id)) continue
+        anterior.set(v.id, fila[i])
+        fila.push(v.id)
+        if (destaque(v)) {
+          alvo = v
+          break
+        }
+        primeiraPequena ??= v
+      }
+    }
+    // Sem notável alcançável: as pequenas que sobraram, uma a uma.
+    alvo ??= primeiraPequena
+    if (!alvo) break
+    const caminho: Passiva[] = []
+    for (let id: number | null = alvo.id; id !== null && !tem.has(id); id = anterior.get(id) ?? null) {
+      caminho.unshift(arvore.passivas.get(id)!)
+    }
+    for (const p of caminho) {
+      resultado.push({ ordem: resultado.length + 1, passiva: p, alvo })
+      tem.add(p.id)
+      falta.delete(p.id)
+    }
+  }
+  return resultado
+}
+
+// As passivas de atributo que você e a build pegaram, mas com atributo diferente.
+export function atributosDiferentes(
+  daBuild: { id: number; nome: string }[],
+  seus: { id: number; nome: string }[],
+): { id: number; daBuild: string; seu: string }[] {
+  const meus = new Map(seus.map((a) => [a.id, a.nome]))
+  return daBuild.flatMap((a) => {
+    const seu = meus.get(a.id)
+    return seu && seu !== a.nome ? [{ id: a.id, daBuild: a.nome, seu }] : []
+  })
+}
+
+// Nome e texto em português das notáveis e keystones (public/data/passivas-pt.json), pela chave do nome em inglês.
+export type TraducaoDasPassivas = Record<string, { nome: string; linhas: string[] }>
+export const chaveDaPassiva = (nome: string) => nome.normalize('NFD').replace(/[^a-zA-Z0-9]/g, '').toLowerCase()

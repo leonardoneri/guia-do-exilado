@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { anguloDoArco, estadoDaPassiva, lerArvore, listaDeIds, resumirArvore, type ArvoreGravada } from './arvore'
+import { anguloDoArco, atributosDiferentes, estadoDaPassiva, lerArvore, listaDeIds, proximosPontos, resumirArvore, type ArvoreGravada } from './arvore'
 
 const gravada: ArvoreGravada = {
   versao: '0_5',
@@ -61,5 +61,64 @@ describe('árvore de passivas', () => {
   it('lista de ids aceita o objeto vazio do Lua', () => {
     expect(listaDeIds({})).toEqual([])
     expect(listaDeIds([3, 1])).toEqual([3, 1])
+  })
+})
+
+describe('ordem dos próximos pontos', () => {
+  // 1 (início) - 2 - 3 (notável perto) ; 1 - 4 - 5 - 6 (notável longe)
+  const arvore = lerArvore({
+    versao: '0_5',
+    icones: [],
+    ascendencias: ['Lich'],
+    nos: [
+      [1, 0, 0, 4, -1, -1, 'WITCH', []],
+      [2, 1, 0, 0, -1, -1, 'a', []],
+      [3, 2, 0, 1, -1, -1, 'Perto', []],
+      [4, 0, 1, 0, -1, -1, 'b', []],
+      [5, 0, 2, 0, -1, -1, 'c', []],
+      [6, 0, 3, 1, -1, -1, 'Longe', []],
+      [7, 9, 9, 1, -1, 0, 'Asc', []],
+    ],
+    ligacoes: [
+      [1, 2],
+      [2, 3],
+      [1, 4],
+      [4, 5],
+      [5, 6],
+    ],
+  })
+
+  it('vai primeiro até a notável mais perto, pegando o caminho em ordem', () => {
+    const r = proximosPontos(arvore, new Set([1, 2, 3, 4, 5, 6, 7]), new Set([1]))
+    expect(r.map((x) => x.passiva.id)).toEqual([2, 3, 4, 5, 6])
+    expect(r.map((x) => x.alvo.nome)).toEqual(['Perto', 'Perto', 'Longe', 'Longe', 'Longe'])
+    expect(r.map((x) => x.ordem)).toEqual([1, 2, 3, 4, 5])
+  })
+
+  it('começa de onde você já está', () => {
+    const r = proximosPontos(arvore, new Set([1, 2, 3, 4, 5, 6]), new Set([1, 4, 5]))
+    expect(r[0].passiva.nome).toBe('Longe')
+  })
+
+  it('não numera a ascendência (vem dos desafios) nem o que não dá para alcançar', () => {
+    const r = proximosPontos(arvore, new Set([1, 3, 7]), new Set([1]))
+    expect(r).toEqual([])
+  })
+})
+
+describe('atributos escolhidos', () => {
+  it('aponta as passivas de atributo em que você escolheu diferente da build', () => {
+    const d = atributosDiferentes(
+      [
+        { id: 10, nome: 'Strength' },
+        { id: 11, nome: 'Dexterity' },
+      ],
+      [
+        { id: 10, nome: 'Intelligence' },
+        { id: 11, nome: 'Dexterity' },
+        { id: 12, nome: 'Strength' },
+      ],
+    )
+    expect(d).toEqual([{ id: 10, daBuild: 'Strength', seu: 'Intelligence' }])
   })
 })

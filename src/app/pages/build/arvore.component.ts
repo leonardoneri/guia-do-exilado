@@ -11,30 +11,10 @@ import {
   signal,
   viewChild,
 } from '@angular/core';
-import {
-  anguloDoArco,
-  estadoDaPassiva,
-  lerArvore,
-  type Arvore,
-  type ArvoreGravada,
-  type EstadoDaPassiva,
-  type Passiva,
-} from '../../core/build/arvore/arvore';
+import { anguloDoArco, estadoDaPassiva, type EstadoDaPassiva, type Passiva } from '../../core/build/arvore/arvore';
 import { arteDaInterface } from '../../core/build/itens/arte';
 import { TPipe } from '../../core/i18n/i18n';
-
-let carregando: Promise<Arvore> | null = null;
-/** A árvore só é baixada quando alguém abre a tela de passivas, e uma vez só. */
-export function carregarArvore(): Promise<Arvore> {
-  carregando ??= fetch('data/arvore.json')
-    .then((r) => r.json() as Promise<ArvoreGravada>)
-    .then(lerArvore)
-    .catch((e) => {
-      carregando = null;
-      throw e;
-    });
-  return carregando;
-}
+import { ArvoreService } from './arvore.service';
 
 /** Raio de cada tipo de passiva, em unidades da árvore. */
 const RAIO = [26, 42, 58, 36, 34, 22];
@@ -46,13 +26,16 @@ const COR: Record<EstadoDaPassiva, { linha: string; borda: string; brilho: strin
   nada: { linha: '#3a332c', borda: '#4d4339', brilho: null },
 };
 const ORDEM: EstadoDaPassiva[] = ['nada', 'falta', 'fora', 'tem', 'build'];
+/** Longe assim, só os primeiros números aparecem (o resto vira uma nuvem ilegível). */
+const NUMEROS_DE_LONGE = 1;
 
 type Vista = { escala: number; x: number; y: number };
+export type AtributoDiferente = { id: number; daBuild: string; seu: string };
 
 /**
  * A árvore de passivas como no PoB: posições, ligações (retas e arcos) e ícones do jogo. Arrasta para mover,
  * roda o mouse para aproximar, passa o mouse para ler a passiva. Comparando, pinta o que você já pegou igual à
- * build, o que falta e o que você pegou fora dela.
+ * build, o que falta (numerado na ordem sugerida) e o que você pegou fora dela.
  */
 @Component({
   selector: 'app-arvore',
@@ -69,9 +52,9 @@ type Vista = { escala: number; x: number; y: number };
         (wheel)="rodar($event)"
         [class.arrastando]="arrastando()"
       ></canvas>
-      @if (erro()) {
+      @if (s.erro()) {
         <p class="estado-da-arvore">{{ 'build.tree.error' | t }}</p>
-      } @else if (!arvore()) {
+      } @else if (!s.arvore()) {
         <p class="estado-da-arvore">{{ 'build.tree.loading' | t }}</p>
       }
       <div class="zoom">
@@ -84,11 +67,15 @@ type Vista = { escala: number; x: number; y: number };
       </div>
       @if (dica(); as d) {
         <div class="dica-da-arvore" [style.left.px]="d.x" [style.top.px]="d.y" [class.esquerda]="d.esquerda">
-          <strong [class]="'t' + d.p.tipo">{{ d.p.nome }}</strong>
-          @if (d.estado !== 'nada') {
+          <strong [class]="'t' + d.p.tipo">{{ s.nome(d.p) }}</strong>
+          @if (d.numero) {
+            <span class="estado-dica falta">{{ 'build.tree.nextN' | t: { n: d.numero } }}</span>
+          } @else if (d.atributo) {
+            <span class="estado-dica fora">{{ 'build.tree.attrDiff' | t: { seu: s.nomeEm(d.atributo.seu), build: s.nomeEm(d.atributo.daBuild) } }}</span>
+          } @else if (d.estado !== 'nada') {
             <span class="estado-dica" [class]="d.estado">{{ 'build.tree.state.' + d.estado | t }}</span>
           }
-          @for (l of d.p.linhas; track $index) {
+          @for (l of s.linhas(d.p); track $index) {
             <span class="linha">{{ l }}</span>
           }
         </div>
@@ -98,6 +85,8 @@ type Vista = { escala: number; x: number; y: number };
   styleUrl: './telas.scss',
 })
 export class ArvoreComponent {
+  protected s = inject(ArvoreService);
+
   /** Ids das passivas da build seguida. */
   readonly daBuild = input.required<number[]>();
   /** Ids das suas passivas; null = não comparar. */
@@ -106,23 +95,34 @@ export class ArvoreComponent {
   readonly ascendencia = input<string | null>(null);
   /** Passiva para centralizar (vem das listas abaixo da árvore); um objeto novo a cada clique. */
   readonly foco = input<{ id: number } | null>(null);
+  /** Ordem sugerida de cada passiva que falta (id → número). */
+  readonly numeros = input<ReadonlyMap<number, number>>(new Map());
+  /** Passivas de atributo em que você escolheu diferente da build: aparecem como erro. */
+  readonly diferentes = input<AtributoDiferente[]>([]);
 
   private palco = viewChild.required<ElementRef<HTMLDivElement>>('palco');
   private tela = viewChild.required<ElementRef<HTMLCanvasElement>>('tela');
 
-  protected readonly arvore = signal<Arvore | null>(null);
-  protected readonly erro = signal(false);
   protected readonly arrastando = signal(false);
-  protected readonly dica = signal<{ p: Passiva; estado: EstadoDaPassiva; x: number; y: number; esquerda: boolean } | null>(null);
+  protected readonly dica = signal<{
+    p: Passiva;
+    estado: EstadoDaPassiva;
+    numero: number | null;
+    atributo: AtributoDiferente | null;
+    x: number;
+    y: number;
+    esquerda: boolean;
+  } | null>(null);
 
   private readonly setBuild = computed(() => new Set(this.daBuild()));
   private readonly setSeus = computed(() => {
     const s = this.seus();
     return s ? new Set(s) : null;
   });
+  private readonly porId = computed(() => new Map(this.diferentes().map((d) => [d.id, d])));
   /** As passivas que aparecem: a árvore toda menos as outras ascendências. */
   private readonly visiveis = computed(() => {
-    const a = this.arvore();
+    const a = this.s.arvore();
     if (!a) return [];
     const asc = this.ascendencia();
     return [...a.passivas.values()].filter((p) => !p.ascendencia || p.ascendencia === asc);
@@ -132,17 +132,14 @@ export class ArvoreComponent {
   private vista: Vista = { escala: 0.03, x: 0, y: 0 };
   private largura = 0;
   private altura = 0;
-  private enquadrada = false;
+  /** Depois que você mexe (arrasta, zoom, clica numa lista), a câmera não se reenquadra sozinha. */
+  private mexeu = false;
   private pedido = 0;
   private icones = new Map<string, HTMLImageElement | 'erro'>();
   private toque: { x: number; y: number; vx: number; vy: number; moveu: boolean } | null = null;
 
   constructor() {
-    carregarArvore().then(
-      (a) => this.arvore.set(a),
-      () => this.erro.set(true),
-    );
-
+    this.s.carregar();
     const destruir = inject(DestroyRef);
     afterNextRender(() => {
       const observador = new ResizeObserver(() => this.redimensionar());
@@ -150,29 +147,37 @@ export class ArvoreComponent {
       destruir.onDestroy(() => observador.disconnect());
     });
 
-    // Redesenha quando muda a build, a comparação ou a árvore chega.
+    // Redesenha quando muda a build, a comparação ou a árvore chega; sem mexer, reenquadra.
     effect(() => {
       this.visiveis();
       this.setBuild();
       this.setSeus();
-      if (this.arvore() && !this.enquadrada && this.largura > 0) this.enquadrar();
+      this.numeros();
+      this.porId();
+      if (this.s.arvore() && !this.mexeu && this.largura > 0) this.enquadrar(false);
       this.desenhar();
     });
     effect(() => {
       const f = this.foco();
-      const p = f ? this.arvore()?.passivas.get(f.id) : null;
-      if (p) this.centralizar(p, 0.32);
+      const p = f ? this.s.arvore()?.passivas.get(f.id) : null;
+      if (p) {
+        this.mexeu = true;
+        this.centralizarEm(p.x, p.y, 0.32);
+        this.desenhar();
+      }
     });
     destruir.onDestroy(() => cancelAnimationFrame(this.pedido));
   }
 
   private estado(p: Passiva): EstadoDaPassiva {
+    if (this.porId().has(p.id)) return 'fora';
     return estadoDaPassiva(p.id, this.setBuild(), this.setSeus());
   }
 
   private redimensionar() {
     const caixa = this.palco().nativeElement.getBoundingClientRect();
-    if (caixa.width === 0) return;
+    // Janela escondida (o app começa na bandeja): espera aparecer com tamanho de verdade.
+    if (caixa.width === 0 || caixa.height === 0) return;
     const centro = this.largura > 0 ? this.paraArvore(this.largura / 2, this.altura / 2) : null;
     this.largura = caixa.width;
     this.altura = caixa.height;
@@ -182,7 +187,7 @@ export class ArvoreComponent {
     canvas.height = Math.round(this.altura * dpr);
     canvas.style.width = `${this.largura}px`;
     canvas.style.height = `${this.altura}px`;
-    if (!this.enquadrada && this.arvore()) this.enquadrar();
+    if (!this.mexeu) this.enquadrar(false);
     else if (centro) this.centralizarEm(centro.x, centro.y, this.vista.escala);
     this.desenhar();
   }
@@ -193,18 +198,12 @@ export class ArvoreComponent {
     return { x: (sx - this.vista.x) / this.vista.escala, y: (sy - this.vista.y) / this.vista.escala };
   }
 
-  private limites() {
-    const ps = this.visiveis();
+  private escalaMinima() {
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    for (const p of ps) {
+    for (const p of this.visiveis()) {
       x0 = Math.min(x0, p.x); y0 = Math.min(y0, p.y); x1 = Math.max(x1, p.x); y1 = Math.max(y1, p.y);
     }
-    return { x0, y0, x1, y1 };
-  }
-
-  private escalaMinima() {
-    const l = this.limites();
-    return Math.min(this.largura / (l.x1 - l.x0 + 800), this.altura / (l.y1 - l.y0 + 800)) * 0.9;
+    return Math.min(this.largura / (x1 - x0 + 800), this.altura / (y1 - y0 + 800)) * 0.9;
   }
 
   private centralizarEm(x: number, y: number, escala: number) {
@@ -213,15 +212,11 @@ export class ArvoreComponent {
     this.dica.set(null);
   }
 
-  private centralizar(p: Passiva, escala: number) {
-    this.centralizarEm(p.x, p.y, escala);
-    this.desenhar();
-  }
-
   /** Enquadra o que importa: a build (e as suas passivas, comparando), sem a ascendência, que fica longe. */
-  enquadrar() {
-    const a = this.arvore();
+  enquadrar(pedido = true) {
+    const a = this.s.arvore();
     if (!a || this.largura === 0) return;
+    if (pedido) this.mexeu = false;
     const ids = [...this.setBuild(), ...(this.setSeus() ?? [])];
     const ps = ids.map((id) => a.passivas.get(id)).filter((p): p is Passiva => !!p && !p.ascendencia);
     if (ps.length === 0) {
@@ -235,13 +230,13 @@ export class ArvoreComponent {
       const escala = Math.min(this.largura / (x1 - x0 + margem * 2), this.altura / (y1 - y0 + margem * 2));
       this.centralizarEm((x0 + x1) / 2, (y0 + y1) / 2, escala);
     }
-    this.enquadrada = true;
     this.desenhar();
   }
 
   enquadrarAscendencia() {
     const ps = this.visiveis().filter((p) => p.ascendencia);
     if (!ps.length) return;
+    this.mexeu = true;
     const x = ps.reduce((s, p) => s + p.x, 0) / ps.length;
     const y = ps.reduce((s, p) => s + p.y, 0) / ps.length;
     this.centralizarEm(x, y, 0.42);
@@ -249,6 +244,7 @@ export class ArvoreComponent {
   }
 
   aproximar(fator: number, sx = this.largura / 2, sy = this.altura / 2) {
+    this.mexeu = true;
     const antes = this.paraArvore(sx, sy);
     const e = Math.min(Math.max(this.vista.escala * fator, this.escalaMinima()), 1.1);
     this.vista = { escala: e, x: sx - antes.x * e, y: sy - antes.y * e };
@@ -269,6 +265,7 @@ export class ArvoreComponent {
       const dy = ev.clientY - t.y;
       if (!t.moveu && Math.hypot(dx, dy) > 3) {
         t.moveu = true;
+        this.mexeu = true;
         this.arrastando.set(true);
         this.dica.set(null);
       }
@@ -287,7 +284,15 @@ export class ArvoreComponent {
       return;
     }
     const esquerda = sx > this.largura - 300;
-    this.dica.set({ p, estado: this.estado(p), x: esquerda ? sx - 16 : sx + 16, y: Math.min(sy + 12, this.altura - 40), esquerda });
+    this.dica.set({
+      p,
+      estado: this.estado(p),
+      numero: this.numeros().get(p.id) ?? null,
+      atributo: this.porId().get(p.id) ?? null,
+      x: esquerda ? sx - 16 : sx + 16,
+      y: Math.min(sy + 12, this.altura - 40),
+      esquerda,
+    });
   }
 
   protected soltar(ev: PointerEvent) {
@@ -342,7 +347,7 @@ export class ArvoreComponent {
   }
 
   private pintar() {
-    const a = this.arvore();
+    const a = this.s.arvore();
     const canvas = this.tela().nativeElement;
     const ctx = canvas.getContext('2d');
     if (!ctx || this.largura === 0) return;
@@ -365,8 +370,9 @@ export class ArvoreComponent {
       if (!mostra(l.a) || !mostra(l.b) || (!dentro(l.a) && !dentro(l.b))) continue;
       const ea = this.estado(l.a);
       const eb = this.estado(l.b);
-      // A ligação acende só quando as duas pontas estão no mesmo estado aceso.
-      const estado: EstadoDaPassiva = ea === eb ? ea : ea === 'nada' || eb === 'nada' ? 'nada' : ea === 'falta' || eb === 'falta' ? 'falta' : 'nada';
+      // A ligação acende quando as duas pontas estão no mesmo estado; com uma ponta faltando, fica tracejada.
+      const estado: EstadoDaPassiva =
+        ea === eb ? ea : ea === 'nada' || eb === 'nada' ? 'nada' : ea === 'falta' || eb === 'falta' ? 'falta' : 'nada';
       const caminho = porEstado.get(estado)!;
       caminho.moveTo(l.a.x, l.a.y);
       if (l.arco) {
@@ -431,6 +437,38 @@ export class ArvoreComponent {
       ctx.setLineDash(e === 'falta' ? [Math.max(10, 3 * px), Math.max(8, 2.5 * px)] : []);
       ctx.stroke();
       ctx.setLineDash([]);
+    }
+
+    this.pintarNumeros(ctx, lista, dpr);
+  }
+
+  /** O número de cada próximo ponto, num selo ao lado da passiva; de longe, só os primeiros. */
+  private pintarNumeros(ctx: CanvasRenderingContext2D, lista: Passiva[], dpr: number) {
+    const numeros = this.numeros();
+    if (numeros.size === 0) return;
+    const { escala, x: tx, y: ty } = this.vista;
+    const todos = escala >= 0.09;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = '600 11px "EB Garamond", serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const p of lista) {
+      const n = numeros.get(p.id);
+      if (n === undefined || (!todos && n > NUMEROS_DE_LONGE)) continue;
+      const r = Math.max(RAIO[p.tipo] * escala, p.tipo === 0 ? 1.6 : 2.6);
+      const sx = p.x * escala + tx + r * 0.75;
+      const sy = p.y * escala + ty - r * 0.75;
+      const texto = String(n);
+      const raio = texto.length > 1 ? 9 : 8;
+      ctx.beginPath();
+      ctx.arc(sx, sy, raio, 0, Math.PI * 2);
+      ctx.fillStyle = n === 1 ? '#e39a5b' : '#c27a43';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = '#0a0908';
+      ctx.stroke();
+      ctx.fillStyle = '#140f0b';
+      ctx.fillText(texto, sx, sy + 0.5);
     }
   }
 

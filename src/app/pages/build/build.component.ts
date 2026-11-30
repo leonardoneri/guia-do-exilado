@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { compararPassivas } from '../../core/build/acompanhamento/comparacao';
 import { compararEquipamento } from '../../core/build/acompanhamento/equipamento';
-import { listaDeIds } from '../../core/build/arvore/arvore';
+import { listaDeAtributos, listaDeIds } from '../../core/build/arvore/arvore';
 import { TPipe } from '../../core/i18n/i18n';
 import { IconComponent } from '../../shared/icon.component';
 import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento, type Contagem } from './build.service';
@@ -125,6 +125,8 @@ export class BuildComponent {
     const p = this.b.personagem();
     return p && p.passivas.nos !== undefined ? listaDeIds(p.passivas.nos) : null;
   });
+  protected readonly atributosDaBuild = computed(() => listaDeAtributos(this.b.conjuntoSeguido()?.passivas.atributos));
+  protected readonly seusAtributos = computed(() => listaDeAtributos(this.b.personagem()?.passivas.atributos));
   /** Nomes das gemas que você tem (em qualquer grupo), para marcar as da build. */
   protected readonly suasGemas = computed(() => {
     const p = this.b.personagem();
@@ -151,12 +153,14 @@ export class BuildComponent {
     };
   });
 
+  private router = inject(Router);
+  private rota = inject(ActivatedRoute);
+
   constructor() {
     this.b.iniciar();
-    inject(ActivatedRoute)
-      .queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef)))
+    this.rota.queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((q) => {
-        const tab = q.get('tab');
+        const tab = q.get('tab') ?? this.b.ultimaAba;
         if (tab === 'resumo') this.aba.set('progresso');
         else if (tab && ABAS.includes(tab as Aba)) this.aba.set(tab as Aba);
       });
@@ -170,12 +174,19 @@ export class BuildComponent {
 
   protected irPara(destino: Destino | Aba): void {
     if (typeof destino === 'string') {
-      this.aba.set(destino);
+      this.mudarAba(destino);
       return;
     }
     if (destino.tela === 'equipamento') this.slot.set(destino.slot);
     // Quem veio do que falta quer ver o que falta.
     this.b.mudarMostrarFalta(true);
-    this.aba.set(destino.tela);
+    this.mudarAba(destino.tela);
+  }
+
+  /** A aba também vai para o endereço (?tab=): quem volta para a Build cai na aba em que estava. */
+  private mudarAba(aba: Aba): void {
+    this.aba.set(aba);
+    this.b.ultimaAba = aba;
+    void this.router.navigate([], { relativeTo: this.rota, queryParams: { tab: aba }, replaceUrl: true });
   }
 }

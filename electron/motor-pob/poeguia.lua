@@ -220,15 +220,20 @@ local function passivas()
 	local pontos, pontosDeAscendencia = spec:CountAllocNodes()
 	local notaveis = {}
 	local nos = {}
+	local atributos = {}
 	for id, node in pairs(spec.allocNodes) do
 		if type(id) == "number" then table.insert(nos, id) end
+		-- Passiva de atributo: o nome é o atributo escolhido (Strength, Dexterity ou Intelligence).
+		if type(id) == "number" and node.isAttribute and node.dn and node.dn ~= "Attribute" then
+			table.insert(atributos, { id = id, nome = node.dn })
+		end
 		if (node.type == "Notable" or node.type == "Keystone") and node.dn then
 			table.insert(notaveis, { nome = node.dn, keystone = node.type == "Keystone", ascendencia = node.ascendancyName ~= nil })
 		end
 	end
 	table.sort(notaveis, function(a, b) return a.nome < b.nome end)
 	table.sort(nos)
-	return { pontos = pontos, pontosDeAscendencia = pontosDeAscendencia, notaveis = notaveis, nos = nos }
+	return { pontos = pontos, pontosDeAscendencia = pontosDeAscendencia, notaveis = notaveis, nos = nos, atributos = atributos }
 end
 
 -- Total sem limite e máximo de uma resistência, calculados sem a penalidade de ato: o app aplica a da fase.

@@ -1521,3 +1521,58 @@ app-link-de-gemas {
     }
   }
 }
+
+.proximos {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 4px 0 12px;
+  padding: 0;
+  li {
+    display: grid;
+    grid-template-columns: 3.2rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px;
+  }
+  .faixa {
+    color: var(--copper-2);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    justify-self: start;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    &:hover {
+      color: var(--copper-2);
+    }
+  }
+  small {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+  li:first-child .faixa {
+    color: var(--title);
+  }
+}
+.atributos-errados {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  li + li {
+    margin-top: 4px;
+  }
+  .link-btn {
+    color: var(--danger);
+    text-align: left;
+  }
+}
