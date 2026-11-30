@@ -213,18 +213,22 @@ local function itensEquipados()
 	return itens
 end
 
--- Passivas do conjunto ativo: pontos gastos (como o PoB conta) e os notáveis e keystones escolhidos.
+-- Passivas do conjunto ativo: pontos gastos (como o PoB conta), os notáveis e keystones escolhidos e os ids de
+-- todas as passivas pegas, para desenhar a árvore.
 local function passivas()
 	local spec = build.spec
 	local pontos, pontosDeAscendencia = spec:CountAllocNodes()
 	local notaveis = {}
-	for _, node in pairs(spec.allocNodes) do
+	local nos = {}
+	for id, node in pairs(spec.allocNodes) do
+		if type(id) == "number" then table.insert(nos, id) end
 		if (node.type == "Notable" or node.type == "Keystone") and node.dn then
 			table.insert(notaveis, { nome = node.dn, keystone = node.type == "Keystone", ascendencia = node.ascendancyName ~= nil })
 		end
 	end
 	table.sort(notaveis, function(a, b) return a.nome < b.nome end)
-	return { pontos = pontos, pontosDeAscendencia = pontosDeAscendencia, notaveis = notaveis }
+	table.sort(nos)
+	return { pontos = pontos, pontosDeAscendencia = pontosDeAscendencia, notaveis = notaveis, nos = nos }
 end
 
 -- Total sem limite e máximo de uma resistência, calculados sem a penalidade de ato: o app aplica a da fase.

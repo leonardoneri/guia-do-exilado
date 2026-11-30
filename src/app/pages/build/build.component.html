@@ -105,7 +105,13 @@
           }
           @case ('passivas') {
             @if (passivas(); as p) {
-              <app-build-passivas [passivas]="p" [comparar]="comparar()" />
+              <app-build-passivas
+                [passivas]="p"
+                [comparar]="comparar()"
+                [nosDaBuild]="nosDaBuild()"
+                [seusNos]="seusNos()"
+                [ascendencia]="s.resumo.ascendencia ?? null"
+              />
             }
           }
         }

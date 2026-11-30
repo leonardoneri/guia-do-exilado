@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { compararPassivas } from '../../core/build/acompanhamento/comparacao';
 import { compararEquipamento } from '../../core/build/acompanhamento/equipamento';
+import { listaDeIds } from '../../core/build/arvore/arvore';
 import { TPipe } from '../../core/i18n/i18n';
 import { IconComponent } from '../../shared/icon.component';
 import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento, type Contagem } from './build.service';
@@ -117,6 +118,12 @@ export class BuildComponent {
   protected readonly passivas = computed(() => {
     const c = this.b.conjuntoSeguido();
     return c ? compararPassivas(this.b.personagem()?.passivas ?? SEM_PASSIVAS, c.passivas) : null;
+  });
+  protected readonly nosDaBuild = computed(() => listaDeIds(this.b.conjuntoSeguido()?.passivas.nos));
+  /** As suas passivas, se o cálculo do seu personagem as tem (cálculos antigos não têm). */
+  protected readonly seusNos = computed(() => {
+    const p = this.b.personagem();
+    return p && p.passivas.nos !== undefined ? listaDeIds(p.passivas.nos) : null;
   });
   /** Nomes das gemas que você tem (em qualquer grupo), para marcar as da build. */
   protected readonly suasGemas = computed(() => {

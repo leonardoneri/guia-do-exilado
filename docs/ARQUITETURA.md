@@ -78,6 +78,7 @@ Não lê memória nem a tela do jogo: o personagem vem do arquivo que o próprio
 | `electron/motor-pob/` | `trabalhador.cjs` (processo filho que carrega o `lua51.dll` do PoB pelo koffi) e `poeguia.lua` (ponte que devolve os números) |
 | `vendor/motor-pob/` | PoB 0.23.1 baixado por `scripts/preparar-motor-pob.mjs` (fora do git; vai no instalador, fora do asar) |
 | `src/app/pages/build/` | Tela no jeito de um guia de build: a build seguida em primeiro plano (Visão geral, Gemas, Equipamento, Passivas da etapa) e o personagem em segundo ("Mostrar o que me falta" e Seu progresso); mais Minhas builds e De onde lê |
+| `src/app/core/build/arvore/` + `scripts/gerar-arvore.mjs` | Árvore de passivas: o script converte a `tree.json` mais nova do PoB em `public/data/arvore.json` (posições como o PoB calcula, ligações retas e em arco, ícones do poe2db); a tela Passivas desenha em canvas e pinta o que você já pegou, o que falta e o que está fora da build (ids vindos do motor em `passivas.nos`) |
 
 **Etapa:** cada conjunto (loadout) da build é uma etapa. Sem escolha, vale a da fase do jogo (`etapaDaReferencia` em `acompanhamento/comparacao.ts`);
 clicar numa etapa a fixa (`etapas` em `build-config.json`, por build, guardada pelo título do conjunto) e a comparação passa a usar ela.
