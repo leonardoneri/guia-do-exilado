@@ -1,102 +1,49 @@
 <div class="visao">
   <div class="leitura">
-    @if (principal(); as p) {
+    @if (conjunto().gemas.grupos.length) {
       <section class="bloco">
-        <h3 class="bloco-titulo">{{ 'build.ov.howToPlay' | t }}</h3>
-        <div class="lead">
-          <span class="soquete lead-soquete" [class.vazio]="tem(p.skill) === false">
-            <app-icone-gema [nome]="p.skill.nomeIngles" [tamanho]="50" />
-          </span>
-          <div class="lead-txt">
-            <h4>{{ b.nomeDaGema(p.skill) }}</h4>
-            @if (p.skill.explicacao) {
-              <p class="exp">{{ p.skill.explicacao }}</p>
-            }
-            @if (p.skill.comoUsar) {
-              <p class="dica"><b>{{ 'build.open.howToUse' | t }}</b> {{ p.skill.comoUsar }}</p>
-            }
-          </div>
+        <h3 class="bloco-titulo">{{ 'build.ov.skills' | t }}</h3>
+        <div class="links-da-etapa">
+          @for (g of conjunto().gemas.grupos; track $index) {
+            <app-link-de-gemas [grupo]="g" [suas]="suas()" [compacto]="true" />
+          }
         </div>
-
-        @if (p.suportes.length) {
-          <ol class="corrente" [attr.aria-label]="'build.gems.linked' | t: { n: p.suportes.length }">
-            <li class="elo-skill" [class.vazio]="tem(p.skill) === false">
-              <span class="soquete"><app-icone-gema [nome]="p.skill.nomeIngles" [tamanho]="30" /></span>
-              <span class="elo-nome">{{ nomeCurto(p.skill) }}</span>
-            </li>
-            @for (s of p.suportes; track $index) {
-              <li [title]="s.explicacao ?? ''" [class.vazio]="tem(s) === false">
-                <span class="soquete"><app-icone-gema [nome]="s.nomeIngles" [tamanho]="30" /></span>
-                <span class="elo-nome">{{ nomeCurto(s) }}</span>
-                @if (tem(s) !== null) {
-                  <app-marca class="elo-marca" [tem]="tem(s)!" [tamanho]="14" />
-                }
-              </li>
-            }
-          </ol>
-        }
         <button class="link-btn" (click)="ir.emit('gemas')">{{ 'build.ov.seeGems' | t }} →</button>
       </section>
     }
 
-    @if (conjunto().gemas.outras.length) {
+    @if (itens().length) {
       <section class="bloco">
-        <h3 class="bloco-titulo">{{ 'build.ov.skills' | t }}</h3>
-        <dl class="papeis">
-          @for (o of conjunto().gemas.outras; track o.papel) {
-            <dt>{{ 'build.role.' + o.papel | t }}</dt>
-            <dd>
-              <ul class="fichas">
-                @for (g of o.gemas; track $index) {
-                  <li [title]="g.explicacao ?? ''" [class.vazio]="tem(g) === false">
-                    <span class="soquete"><app-icone-gema [nome]="g.nomeIngles" [tamanho]="28" /></span>
-                    <span>{{ nomeCurto(g) }}</span>
-                  </li>
-                }
-              </ul>
-            </dd>
-          }
-        </dl>
-        <p class="nota">{{ 'build.ov.hoverHint' | t }}</p>
-      </section>
-    }
-
-    @if (notas().length) {
-      <section class="bloco">
-        <h3 class="bloco-titulo">{{ 'build.ov.notes' | t }}</h3>
-        <p class="nota notas-origem">{{ 'build.ov.notesFrom' | t }}</p>
-        <div class="notas-do-autor" [class.recolhidas]="longas() && !notasAbertas()">
-          @for (linha of notas(); track $index) {
-            <p>
-              @for (t of linha; track $index) {
-                <span [style.color]="t.cor">{{ t.texto }}</span>
-              }
-            </p>
-          }
-        </div>
-        @if (longas()) {
-          <button class="link-btn" (click)="notasAbertas.set(!notasAbertas())">
-            {{ (notasAbertas() ? 'build.ov.notesLess' : 'build.ov.notesAll') | t }}
-          </button>
-        }
-      </section>
-    }
-
-    @if (unicos().length) {
-      <section class="bloco">
-        <h3 class="bloco-titulo">{{ 'build.ov.uniques' | t }}</h3>
-        <ul class="unicos-lista">
-          @for (i of unicos(); track i.slot) {
+        <h3 class="bloco-titulo">{{ 'build.ov.gear' | t }}</h3>
+        <ul class="itens-da-etapa">
+          @for (x of itens(); track x.item.slot) {
             <li>
-              <app-icone-item [item]="i" [tamanho]="52" />
-              <span>
-                <b>{{ i.nome }}</b>
-                <small>{{ b.nomeDoSlot(i.slot) }}</small>
+              <app-icone-item [item]="x.item" [tamanho]="56" />
+              <span class="item-txt">
+                <b [class]="'r-' + x.raridade">{{ x.titulo }}</b>
+                <small>{{ b.nomeDoSlot(x.item.slot) }}</small>
               </span>
             </li>
           }
         </ul>
         <button class="link-btn" (click)="ir.emit('equipamento')">{{ 'build.ov.seeGear' | t }} →</button>
+      </section>
+    }
+
+    @if (notas().length) {
+      <section class="bloco">
+        <details class="notas">
+          <summary class="bloco-titulo">{{ 'build.ov.notes' | t }}</summary>
+          <div class="notas-do-autor">
+            @for (linha of notas(); track $index) {
+              <p>
+                @for (t of linha; track $index) {
+                  <span [style.color]="t.cor">{{ t.texto }}</span>
+                }
+              </p>
+            }
+          </div>
+        </details>
       </section>
     }
   </div>
@@ -124,14 +71,12 @@
     </div>
 
     <div class="perfil-item">
-      <h4>
+      <h4 [title]="('build.ov.poolExp.' + conjunto().defesa.reserva | t) + ' ' + ('build.ov.mitExp.' + conjunto().defesa.mitigacao | t)">
         {{ 'build.ov.poolTitle.' + conjunto().defesa.reserva | t }}
         @if (conjunto().defesa.mitigacao !== 'nenhuma') {
           + {{ 'build.ov.mitTitle.' + conjunto().defesa.mitigacao | t }}
         }
       </h4>
-      <p class="perfil-nota">{{ 'build.ov.poolExp.' + conjunto().defesa.reserva | t }}</p>
-      <p class="perfil-nota">{{ 'build.ov.mitExp.' + conjunto().defesa.mitigacao | t }}</p>
     </div>
 
     <div class="perfil-item">

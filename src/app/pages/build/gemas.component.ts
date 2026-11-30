@@ -1,78 +1,70 @@
 import { ChangeDetectionStrategy, Component, inject, input } from '@angular/core';
 import type { GemasDoConjunto } from '../../core/build/build/resumo-do-conjunto';
 import type { GemaExplicada } from '../../core/build/gemas/gemas';
-import { TPipe } from '../../core/i18n/i18n';
-import { BuildService } from './build.service';
-import { IconeDaGemaComponent, MarcaComponent } from './item-do-jogo.component';
+import { I18n, TPipe } from '../../core/i18n/i18n';
+import { GemaComponent, nomesDaGema } from './gema.component';
 
 type Grupo = GemasDoConjunto['grupos'][number];
 
 /**
- * Um link do jogo: a skill num encaixe maior e os suportes ligados abaixo dela por um fio, cada um com o que faz.
+ * Um link do jogo numa linha: a skill com os nomes e, ao lado, os suportes ligados a ela. O que cada gema faz
+ * fica no cartão ao passar o mouse. `compacto` mostra os suportes só com o ícone (para a Visão geral).
  * Com `suas` (as gemas que você tem), marca cada gema com tem/falta.
  */
 @Component({
   selector: 'app-link-de-gemas',
-  imports: [TPipe, IconeDaGemaComponent, MarcaComponent],
+  imports: [TPipe, GemaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     @let g = grupo();
-    <article class="link" [class.principal]="g.principal">
-    <div class="no skill" [class.falta]="tem(g.skill) === false">
-      <span class="soquete grande"><app-icone-gema [nome]="g.skill.nomeIngles" [tamanho]="g.principal ? 46 : 38" /></span>
-      <div class="txt">
-        <h4>
-          {{ b.nomeDaGema(g.skill) }}
-          <small class="papel">{{ (g.principal ? 'build.gems.main' : 'build.roleOne.' + g.skill.papel) | t }}</small>
-        </h4>
-        @if (g.skill.explicacao) {
-          <p class="exp">
-            @if (g.skill.descricaoOficial) {
-              <em>{{ 'build.open.officialDesc' | t }} </em>
-            }
-            {{ g.skill.explicacao }}
-          </p>
+    @let n = nomes(g.skill);
+    <div class="skill">
+      <app-gema [gema]="g.skill" [tamanho]="compacto() ? 46 : 54" [tem]="tem(g.skill)" [principal]="g.principal" />
+      <div class="nomes">
+        <span class="nome">{{ n.nome }}</span>
+        @if (n.ingles) {
+          <span class="ingles">{{ n.ingles }}</span>
         }
-        @if (g.skill.comoUsar) {
-          <p class="dica"><b>{{ 'build.open.howToUse' | t }}</b> {{ g.skill.comoUsar }}</p>
-        }
+        <span class="papel" [class.principal]="g.principal">{{ (g.principal ? 'build.gems.main' : 'build.roleOne.' + g.skill.papel) | t }}</span>
       </div>
-      @if (tem(g.skill) !== null) {
-        <span class="estado" [class.ok]="tem(g.skill)">{{ (tem(g.skill) ? 'build.gems.have' : 'build.gems.notYet') | t }}</span>
-      }
     </div>
-    @for (s of g.suportes; track $index) {
-      <div class="no sup" [class.falta]="tem(s) === false">
-        <span class="soquete"><app-icone-gema [nome]="s.nomeIngles" [tamanho]="26" /></span>
-        <div class="txt">
-          <span class="sup-nome">{{ b.nomeDaGema(s) }}</span>
-          @if (s.explicacao) {
-            <span class="sup-exp" [title]="s.explicacao">{{ s.explicacao }}</span>
-          }
-        </div>
-        @if (tem(s) !== null) {
-          <app-marca [tem]="tem(s)!" [tamanho]="16" />
+    @if (g.suportes.length) {
+      <ul class="suportes" [attr.aria-label]="'build.gems.linked' | t: { n: g.suportes.length }">
+        @for (s of g.suportes; track $index) {
+          @let ns = nomes(s);
+          <li>
+            <app-gema [gema]="s" [tamanho]="compacto() ? 36 : 40" [tem]="tem(s)" />
+            @if (!compacto()) {
+              <span class="nomes">
+                <span class="nome">{{ ns.nome }}</span>
+                @if (ns.ingles) {
+                  <span class="ingles">{{ ns.ingles }}</span>
+                }
+              </span>
+            }
+          </li>
         }
-      </div>
+      </ul>
     }
-    </article>
   `,
-  styleUrl: './telas.scss',
-  host: { '[class.inteiro]': 'grupo().principal' },
+  styleUrl: './link-de-gemas.scss',
+  host: { '[class.principal]': 'grupo().principal', '[class.compacto]': 'compacto()' },
 })
 export class LinkDeGemasComponent {
-  protected b = inject(BuildService);
+  private i18n = inject(I18n);
   readonly grupo = input.required<Grupo>();
   /** Nomes (minúsculos) das gemas que você tem; null = não comparar. */
   readonly suas = input<Set<string> | null>(null);
+  readonly compacto = input(false);
 
+  protected nomes = (g: GemaExplicada) => nomesDaGema(g, this.i18n.lang());
   protected tem(g: GemaExplicada): boolean | null {
     const suas = this.suas();
     return suas ? suas.has(g.nomeIngles.trim().toLowerCase()) : null;
   }
 }
 
-/** Gemas da etapa: cada skill da build como um link do jogo, a principal primeiro, ocupando a largura toda. */
+/** Gemas da etapa: cada skill da build numa linha com os suportes ao lado, a principal primeiro. */
 @Component({
   selector: 'app-build-gemas',
   imports: [TPipe, LinkDeGemasComponent],
@@ -81,14 +73,15 @@ export class LinkDeGemasComponent {
     @if (grupos().length === 0) {
       <section class="card painel"><p class="nota">{{ 'build.gems.empty' | t }}</p></section>
     } @else {
-      <section class="card links">
+      <section class="card lista-de-links">
         @for (g of grupos(); track $index) {
           <app-link-de-gemas [grupo]="g" [suas]="suas()" />
         }
       </section>
+      <p class="nota">{{ 'build.gems.hover' | t }}</p>
     }
   `,
-  styleUrl: './telas.scss',
+  styleUrls: ['./telas.scss', './gemas.component.scss'],
 })
 export class GemasComponent {
   readonly grupos = input.required<Grupo[]>();

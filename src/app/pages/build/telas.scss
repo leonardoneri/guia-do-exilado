@@ -741,188 +741,6 @@ textarea,
   color: var(--title);
 }
 
-/* Como jogar: a skill principal em destaque e, abaixo, o link dela como os encaixes de um item */
-.lead {
-  display: grid;
-  grid-template-columns: 64px minmax(0, 1fr);
-  gap: 18px;
-  align-items: start;
-}
-.lead-soquete {
-  width: 64px;
-  height: 64px;
-  border-color: var(--copper);
-  box-shadow:
-    inset 0 1px 4px rgba(0, 0, 0, 0.7),
-    0 6px 18px rgba(0, 0, 0, 0.45);
-}
-.lead-txt {
-  min-width: 0;
-  h4 {
-    margin: 4px 0 8px;
-    font-family: var(--font-title);
-    font-size: var(--fs-xl);
-    font-weight: 600;
-    line-height: 1.2;
-    color: var(--copper-2);
-    text-wrap: balance;
-  }
-}
-.dica {
-  margin: 12px 0 0;
-  max-width: 68ch;
-  color: var(--text-2);
-  line-height: 1.55;
-  b {
-    color: var(--copper-2);
-    font-weight: 600;
-  }
-}
-
-.corrente {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px 0;
-  list-style: none;
-  margin: 26px 0 0;
-  padding: 18px 20px 16px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: radial-gradient(ellipse at 20% 0%, rgba(194, 122, 67, 0.06), transparent 60%), #0f0d0b;
-  li {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    width: 7.5rem;
-    text-align: center;
-    cursor: help;
-    /* O fio entre um encaixe e o próximo, na altura do centro do encaixe. Cada encaixe desenha a metade
-       dele, dentro do próprio espaço: quando a lista quebra de linha, o fio não sai da caixa. */
-    &:not(:first-child)::before,
-    &:not(:last-child)::after {
-      content: '';
-      position: absolute;
-      top: 20px;
-      height: 2px;
-      background: var(--copper-dim);
-    }
-    &::before {
-      left: 0;
-      right: calc(50% + 21px);
-    }
-    &::after {
-      left: calc(50% + 21px);
-      right: 0;
-    }
-  }
-  .soquete {
-    width: 42px;
-    height: 42px;
-  }
-  .elo-nome {
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-    line-height: 1.25;
-  }
-  .elo-skill .soquete {
-    border-color: var(--copper);
-  }
-  .elo-skill .elo-nome {
-    color: var(--copper-2);
-  }
-  .elo-marca {
-    position: absolute;
-    top: -4px;
-    left: calc(50% + 12px);
-    z-index: 2;
-  }
-}
-
-/* Skills da build por função: rótulo à esquerda, fichas (ícone + nome) à direita */
-.papeis {
-  margin: 0;
-  dt {
-    margin: 0 0 8px;
-    color: var(--text-2);
-    font-size: var(--fs-sm);
-  }
-  dd {
-    margin: 0 0 18px;
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
-}
-.fichas {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 4px 14px 4px 4px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.015);
-    color: var(--text);
-    font-size: var(--fs-sm);
-    cursor: help;
-    transition: border-color 0.15s;
-    &:hover {
-      border-color: var(--copper-dim);
-    }
-  }
-  .soquete {
-    width: 34px;
-    height: 34px;
-  }
-}
-
-.unicos-lista {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 14px 28px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  li {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  b {
-    display: block;
-    font-weight: 600;
-    color: #f08a3e;
-  }
-  small {
-    color: var(--muted);
-    font-size: var(--fs-xs);
-  }
-}
-
-/* Comparando: o que falta fica apagado */
-.corrente li.vazio,
-.fichas li.vazio,
-.soquete.vazio {
-  app-icone-gema {
-    opacity: 0.4;
-    filter: grayscale(0.7);
-  }
-}
-.corrente li.vazio .soquete,
-.fichas li.vazio .soquete,
-.soquete.vazio {
-  border-style: dashed;
-  border-color: rgba(236, 106, 90, 0.7);
-}
-
 /* Perfil da etapa: uma coluna estreita, itens separados por fios */
 .perfil {
   position: sticky;
@@ -1070,179 +888,6 @@ textarea,
   }
 }
 
-/* ===== Gemas da build: os links do jogo (encaixe da skill e suportes ligados por um fio) ===== */
-.links {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 25rem), 1fr));
-  column-gap: 44px;
-  padding: 6px 28px 10px;
-}
-app-link-de-gemas {
-  display: block;
-}
-.links > app-link-de-gemas {
-  border-top: 1px solid var(--line);
-  &:first-child {
-    border-top: none;
-  }
-  &.inteiro {
-    grid-column: 1 / -1;
-  }
-}
-.link {
-  display: block;
-  padding: 20px 0 18px;
-  &.principal {
-    .txt h4 {
-      font-size: var(--fs-xl);
-      color: var(--copper-2);
-    }
-    .exp,
-    .dica {
-      max-width: 72ch;
-    }
-  }
-}
-
-/* Cada nó: encaixe numa coluna fixa, texto ao lado. O fio liga o centro dos encaixes. */
-.no {
-  --col: 56px;
-  --centro: 31px;
-  position: relative;
-  display: grid;
-  grid-template-columns: var(--col) minmax(0, 1fr) auto;
-  align-items: start;
-  column-gap: 14px;
-  padding: 4px 0;
-  &.sup {
-    --centro: 21px;
-    align-items: center;
-    padding: 3px 0;
-  }
-  &:not(:last-child)::after,
-  & + .no::before {
-    content: '';
-    position: absolute;
-    left: calc(var(--col) / 2 - 1px);
-    width: 2px;
-    background: linear-gradient(180deg, var(--copper-dim), rgba(125, 78, 44, 0.55));
-  }
-  &:not(:last-child)::after {
-    top: var(--centro);
-    bottom: 0;
-  }
-  & + .no::before {
-    top: 0;
-    height: var(--centro);
-  }
-  > app-marca {
-    align-self: center;
-  }
-  > .estado {
-    align-self: start;
-    margin-top: 24px;
-  }
-}
-.link.principal .no.skill {
-  --centro: 35px;
-}
-
-.soquete {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  justify-self: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: 1px solid var(--line-2);
-  background: radial-gradient(circle at 50% 38%, #221c16, #0c0a09 72%);
-  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.6);
-  &.grande {
-    width: 54px;
-    height: 54px;
-    border-color: var(--copper-dim);
-    box-shadow:
-      inset 0 1px 4px rgba(0, 0, 0, 0.7),
-      0 0 0 3px rgba(194, 122, 67, 0.08);
-  }
-}
-.link.principal .soquete.grande {
-  width: 62px;
-  height: 62px;
-  border-color: var(--copper);
-  box-shadow:
-    inset 0 1px 4px rgba(0, 0, 0, 0.7),
-    0 0 18px rgba(227, 154, 91, 0.18);
-}
-
-.no .txt {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  min-width: 0;
-  padding-top: 2px;
-  h4 {
-    margin: 0;
-    font-family: var(--font-title);
-    font-size: var(--fs-lg);
-    font-weight: 600;
-    color: var(--title);
-  }
-  .exp {
-    margin-top: 8px;
-  }
-  .dica {
-    margin-top: 10px;
-  }
-}
-.no.skill {
-  margin-bottom: 6px;
-}
-/* Função da skill, ao lado do nome (sem rótulo em cima do título) */
-.papel {
-  margin-left: 8px;
-  font-family: var(--font-body);
-  font-size: var(--fs-sm);
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--muted);
-}
-.sup-nome {
-  color: var(--text);
-}
-.link.principal .no.sup {
-  grid-template-columns: var(--col) minmax(0, 1fr) auto;
-}
-
-/* Comparando: o que falta fica apagado, com o encaixe tracejado em vermelho */
-.no.falta {
-  .soquete {
-    border: 1px dashed rgba(236, 106, 90, 0.7);
-    app-icone-gema {
-      opacity: 0.45;
-      filter: grayscale(0.6);
-    }
-  }
-  h4,
-  .sup-nome {
-    color: var(--text-2);
-  }
-}
-.estado {
-  padding: 2px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(236, 106, 90, 0.45);
-  color: #f3b2a8;
-  font-size: var(--fs-xs);
-  white-space: nowrap;
-  &.ok {
-    border-color: rgba(127, 209, 139, 0.45);
-    color: var(--ok);
-  }
-}
-
 /* ===== Equipamento sem comparar: os mods do item da build ===== */
 .mods-build {
   list-style: none;
@@ -1291,26 +936,6 @@ app-link-de-gemas {
   color: var(--text-2);
   font-size: var(--fs-sm);
   line-height: 1.45;
-}
-
-/* Textos das gemas (links e listas curtas) */
-.exp {
-  margin: 0;
-  color: var(--text-2);
-  line-height: 1.55;
-  max-width: 68ch;
-  em {
-    color: var(--muted);
-  }
-}
-.sup-exp {
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  color: var(--muted);
-  font-size: var(--fs-sm);
-  line-height: 1.4;
 }
 
 /* ===== Árvore de passivas ===== */
@@ -1585,12 +1210,23 @@ app-link-de-gemas {
   }
 }
 
-/* Notas do autor: o texto do PoB, com as cores dele */
-.notas-origem {
-  margin: -10px 0 14px;
+/* Notas do autor: o texto do PoB, com as cores dele; começam fechadas */
+.notas summary {
+  margin: 0;
+  cursor: pointer;
+  list-style: none;
+  &::-webkit-details-marker {
+    display: none;
+  }
+  &::after {
+    content: ' +';
+    color: var(--copper);
+  }
+}
+.notas[open] summary::after {
+  content: ' −';
 }
 .notas-do-autor {
-  position: relative;
   max-width: 76ch;
   color: var(--text-2);
   line-height: 1.55;
@@ -1600,12 +1236,49 @@ app-link-de-gemas {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-  &.recolhidas {
-    max-height: 22rem;
-    overflow: hidden;
-    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+}
+
+/* Visão geral: os links da etapa (compactos) e os itens que a build usa, só ícone e nome */
+.links-da-etapa app-link-de-gemas + app-link-de-gemas {
+  border-top: 1px solid var(--line);
+}
+.itens-da-etapa {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 12px 20px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
   }
 }
-.notas-do-autor + .link-btn {
-  margin-top: 10px;
+.item-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+  b {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--title);
+    &.r-magic {
+      color: #9d9dff;
+    }
+    &.r-rare {
+      color: #e8d77a;
+    }
+    &.r-unique {
+      color: #e88a45;
+    }
+  }
+  small {
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
 }

@@ -1,27 +1,26 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+import { ORDEM_DOS_SLOTS } from '../../core/build/acompanhamento/equipamento';
 import type { BuildAberta } from '../../core/build/build/builds-salvas';
 import type { ConjuntoDaBuild } from '../../core/build/build/importar-build';
 import { resistenciasNaFase } from '../../core/build/fases/fases';
-import type { GemaExplicada } from '../../core/build/gemas/gemas';
 import type { TipoDeDano } from '../../core/build/motor-pob/motor-pob';
 import { I18n, TPipe } from '../../core/i18n/i18n';
 import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento } from './build.service';
-import { IconeDaGemaComponent, IconeDoItemComponent, MarcaComponent, raridade } from './item-do-jogo.component';
+import { LinkDeGemasComponent } from './gemas.component';
+import { IconeDoItemComponent, raridade, tituloDoItem } from './item-do-jogo.component';
 
 export type TelaDaBuild = 'gemas' | 'equipamento' | 'passivas' | 'progresso';
 
 const ORDEM_DOS_TIPOS: TipoDeDano[] = ['fisico', 'fogo', 'frio', 'raio', 'caos'];
-/** A partir de quantas linhas as notas do autor começam recolhidas. */
-const NOTAS_RECOLHIDAS = 16;
 
 /**
- * Visão geral da etapa, no jeito de um guia de build: à esquerda, como jogar (a skill principal e o link dela,
- * como os encaixes de um item) e as skills da build por função, só ícone e nome; à direita, o perfil da etapa
- * (que tipo de dano, como se defende, os atributos). O que falta só aparece com "Mostrar o que me falta".
+ * Visão geral da etapa, no jeito de um guia de build (Mobalytics): à esquerda, as skills com os suportes ao lado
+ * e os itens que a build usa na etapa, só ícone e nome (o resto no cartão ao passar o mouse); à direita, o perfil
+ * da etapa (tipo de dano, defesa, atributos). O que falta só aparece com "Mostrar o que me falta".
  */
 @Component({
   selector: 'app-build-visao',
-  imports: [TPipe, IconeDaGemaComponent, IconeDoItemComponent, MarcaComponent],
+  imports: [TPipe, IconeDoItemComponent, LinkDeGemasComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visao-geral.component.html',
   styleUrl: './telas.scss',
@@ -38,15 +37,17 @@ export class VisaoGeralComponent {
   private numero = computed(() => new Intl.NumberFormat(this.i18n.lang(), { maximumFractionDigits: 0 }));
   protected formatar = (n: number) => this.numero().format(n);
 
-  protected readonly principal = computed(() => this.conjunto().gemas.grupos.find((g) => g.principal) ?? this.conjunto().gemas.grupos[0] ?? null);
   protected readonly resistencias = computed(() => resistenciasNaFase(this.conjunto().resistencias, this.conjunto().fase));
-  protected readonly unicos = computed(() => this.conjunto().itens.filter((i) => raridade(i) === 'unique'));
+  /** Os itens da etapa na ordem do boneco do inventário (armas, armaduras, joias, frascos e talismãs). */
+  protected readonly itens = computed(() =>
+    this.conjunto()
+      .itens.filter((i) => ORDEM_DOS_SLOTS.includes(i.slot))
+      .sort((a, b) => ORDEM_DOS_SLOTS.indexOf(a.slot) - ORDEM_DOS_SLOTS.indexOf(b.slot))
+      .map((item) => ({ item, titulo: tituloDoItem(item), raridade: raridade(item) })),
+  );
 
-  /** As notas que o autor escreveu no PoB; builds salvas antes desta versão não têm. */
+  /** As notas que o autor escreveu no PoB (começam fechadas); builds salvas antes desta versão não têm. */
   protected readonly notas = computed(() => this.build().resumo.notas ?? []);
-  /** Notas compridas começam recolhidas. */
-  protected readonly longas = computed(() => this.notas().length > NOTAS_RECOLHIDAS);
-  protected readonly notasAbertas = signal(false);
 
   /** A parte de cada tipo no dano dos golpes, para a barra (só proporções, nada de números de dano). */
   protected readonly tipos = computed(() => {
@@ -82,14 +83,4 @@ export class VisaoGeralComponent {
     ].flatMap((x) => (x.c && x.c.total > 0 ? [{ ...x, tem: x.c.tem, total: x.c.total }] : []));
     return { linhas, fracas: g.veredito.pontosFracos.length > 0 };
   });
-
-  protected tem(g: GemaExplicada): boolean | null {
-    const suas = this.suas();
-    return suas ? suas.has(g.nomeIngles.trim().toLowerCase()) : null;
-  }
-
-  /** Nome curto para a corrente de suportes: só o nome no idioma do app. */
-  protected nomeCurto(g: GemaExplicada): string {
-    return g.nomePt && this.i18n.lang() === 'pt-BR' ? g.nomePt : g.nomeIngles;
-  }
 }
