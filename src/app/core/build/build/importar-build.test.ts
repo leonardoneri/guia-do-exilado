@@ -102,7 +102,7 @@ describe('importar build', () => {
           fase: 'mapas-iniciais',
           dano: ['Dano de golpes: raio (100%)'],
           defesa: { reserva: 'vida', mitigacao: 'evasao' },
-          gemas: { principal: null, suportes: [], outras: [] },
+          gemas: { principal: null, suportes: [], outras: [], grupos: [] },
         },
       ],
     })
@@ -385,6 +385,25 @@ describe('importar build', () => {
         ['aura-buff', ['Purity of Ice']],
         ['lacaio', ['Raise Zombie']],
         ['maldicao-marca', ["Sniper's Mark"]],
+      ])
+    })
+
+    it('cada grupo de gemas ligadas, o da skill principal primeiro, com os suportes explicados', async () => {
+      const gemas = await gemasDoConjunto([
+        {
+          principal: false,
+          gemas: [
+            { id: ID('SkillGemBlinkReservation'), nome: 'Blink', suporte: false },
+            { id: ID('SkillGemMagnifiedAreaSupport'), nome: 'Magnified Area I', suporte: true },
+          ],
+        },
+        { principal: true, gemas: [{ id: ID('SkillGemIceNova'), nome: 'Ice Nova', suporte: false }] },
+        { principal: false, gemas: [{ id: ID('SkillGemMagnifiedAreaSupport'), nome: 'Magnified Area I', suporte: true }] },
+      ])
+
+      expect(gemas.grupos.map((g) => [g.principal, g.skill.nomeIngles, g.skill.papel, g.suportes.map((x) => x.explicacao)])).toEqual([
+        [true, 'Ice Nova', 'dano', []],
+        [false, 'Blink', 'movimento', ['Aumenta a área.']],
       ])
     })
 

@@ -63,6 +63,20 @@ export function conjuntoParaAFase<T extends { fase: string }>(conjuntos: T[], fa
   return chegaram[chegaram.length - 1] ?? conjuntos[0]
 }
 
+// A etapa da build seguida: a que você escolheu (pelo título) ou, sem escolha, a da fase em que você está.
+// Se o autor tirou a etapa escolhida da build, volta a seguir a fase.
+export function etapaDaReferencia(
+  conjuntos: { titulo: string | null; fase: string }[],
+  fase: string,
+  tituloEscolhido: string | null,
+): { indice: number; manual: boolean } {
+  if (tituloEscolhido !== null) {
+    const indice = conjuntos.findIndex((c) => (c.titulo ?? '') === tituloEscolhido)
+    if (indice !== -1) return { indice, manual: true }
+  }
+  return { indice: Math.max(conjuntos.indexOf(conjuntoParaAFase(conjuntos, fase)), 0), manual: false }
+}
+
 const chave = (nome: string | null) => (nome ?? '').trim().toLowerCase()
 const unicosSemRepetir = (nomes: string[]) => [...new Map(nomes.map((n) => [chave(n), n])).values()]
 
@@ -144,14 +158,21 @@ export function guiaDoAcompanhamento({
   nivelNoJogo,
   faseDoJogo,
   referencia,
+  etapa = null,
 }: {
   personagem: NumerosDoConjunto
   nivelNoJogo: number | null
   faseDoJogo: string | null
   referencia: ConjuntoComFase[] | null
+  // Índice da etapa da referência escolhida por você; null = a da fase.
+  etapa?: number | null
 }): GuiaDoAcompanhamento {
   const fase = faseDoJogo ? { id: faseDoJogo, peloJogo: true } : { id: faseDoNivel(personagem.nivel), peloJogo: false }
-  const conjuntoDaReferencia = referencia?.length ? conjuntoParaAFase(referencia, fase.id) : null
+  const conjuntoDaReferencia = !referencia?.length
+    ? null
+    : etapa !== null && referencia[etapa]
+      ? referencia[etapa]
+      : conjuntoParaAFase(referencia, fase.id)
   const veredito = avaliarPersonagem(personagem, fase.id)
   const falta = conjuntoDaReferencia ? compararComReferencia(personagem, conjuntoDaReferencia) : null
   const equipamento = conjuntoDaReferencia ? compararEquipamento(personagem.itens, conjuntoDaReferencia.itens) : null

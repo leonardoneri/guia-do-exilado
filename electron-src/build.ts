@@ -104,6 +104,7 @@ export function iniciarBuild({ app, ipcMain, dialog, net, raiz, clientTxtDoApp, 
   ipcMain.handle('build:versao-do-pob', () => versaoDoPob())
   ipcMain.handle('build:estado', () => acompanhamento.estado())
   ipcMain.handle('build:seguir', (_e, id: string | null) => acompanhamento.seguirBuild(id))
+  ipcMain.handle('build:escolher-etapa', (_e, titulo: string | null) => acompanhamento.escolherEtapa(titulo))
   ipcMain.handle('build:escolher-personagem', (_e, caminho: string) => acompanhamento.escolherArquivoDoPersonagem(caminho))
   ipcMain.handle('build:escolher-pasta-do-pob', async () => {
     const escolha = await dialog.showOpenDialog({

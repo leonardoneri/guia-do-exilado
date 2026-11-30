@@ -49,6 +49,8 @@ export interface ExiladoBuildApi {
   versaoDoPob(): Promise<string | null>;
   estado(): Promise<EstadoDoAcompanhamento | null>;
   seguir(id: string | null): Promise<void>;
+  /** Fixa a etapa (título do conjunto) da build seguida; null = seguir a fase do jogo. */
+  escolherEtapa(titulo: string | null): Promise<void>;
   escolherPersonagem(caminho: string): Promise<void>;
   escolherPastaDoPob(): Promise<void>;
   onEstado(cb: (estado: EstadoDoAcompanhamento) => void): Unsub;
@@ -236,6 +238,7 @@ function browserFallback(): ExiladoBridge {
       versaoDoPob: async () => null,
       estado: async () => null,
       seguir: async () => {},
+      escolherEtapa: async () => {},
       escolherPersonagem: async () => {},
       escolherPastaDoPob: async () => {},
       onEstado: noop,

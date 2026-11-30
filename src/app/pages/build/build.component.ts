@@ -1,30 +1,56 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { compararPassivas } from '../../core/build/acompanhamento/comparacao';
+import { compararEquipamento } from '../../core/build/acompanhamento/equipamento';
 import { TPipe } from '../../core/i18n/i18n';
 import { IconComponent } from '../../shared/icon.component';
 import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento, type Contagem } from './build.service';
 import { EquipamentoComponent } from './equipamento.component';
 import { FontesComponent } from './fontes.component';
 import { GemasComponent } from './gemas.component';
+import { IconeDaGemaComponent } from './item-do-jogo.component';
 import { MinhasBuildsComponent } from './minhas-builds.component';
 import { PassivasComponent } from './passivas.component';
 import { ResumoComponent, type Destino } from './resumo.component';
+import { VisaoGeralComponent } from './visao-geral.component';
 
-export type Aba = 'resumo' | 'equipamento' | 'gemas' | 'passivas' | 'builds' | 'fontes';
-const ABAS: Aba[] = ['resumo', 'equipamento', 'gemas', 'passivas', 'builds', 'fontes'];
-/** As abas que comparam o seu personagem com a build seguida. */
-const DO_PERSONAGEM: Aba[] = ['resumo', 'equipamento', 'gemas', 'passivas'];
+export type Aba = 'visao' | 'gemas' | 'equipamento' | 'passivas' | 'progresso' | 'builds' | 'fontes';
+const ABAS: Aba[] = ['visao', 'gemas', 'equipamento', 'passivas', 'progresso', 'builds', 'fontes'];
+/** As abas que mostram a build seguida (com o cabeçalho dela e a escolha da etapa). */
+const DA_BUILD: Aba[] = ['visao', 'gemas', 'equipamento', 'passivas'];
 /** Sufixo das chaves de texto de cada aba (build.tab.*, build.sub.*). */
-const CHAVE: Record<Aba, string> = { resumo: 'summary', equipamento: 'gear', gemas: 'gems', passivas: 'passives', builds: 'builds', fontes: 'sources' };
+const CHAVE: Record<Aba, string> = {
+  visao: 'overview',
+  gemas: 'gems',
+  equipamento: 'gear',
+  passivas: 'passives',
+  progresso: 'summary',
+  builds: 'builds',
+  fontes: 'sources',
+};
+
+const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
 
 /**
- * Aba Build: lê o seu personagem da pasta de builds do Path of Building, compara com a build que você segue
- * e mostra o que falta. Menu lateral no mesmo padrão de Ferramentas. Abre numa aba com ?tab=gemas etc.
+ * Aba Build, no jeito de um guia de build: a build que você segue em primeiro plano (visão geral, gemas,
+ * equipamento e passivas da etapa escolhida) e o seu personagem em segundo (o que falta, se você quiser ver,
+ * e a tela Seu progresso). Abre numa aba com ?tab=gemas etc.
  */
 @Component({
   selector: 'app-build',
-  imports: [TPipe, IconComponent, ResumoComponent, EquipamentoComponent, GemasComponent, PassivasComponent, MinhasBuildsComponent, FontesComponent],
+  imports: [
+    TPipe,
+    IconComponent,
+    IconeDaGemaComponent,
+    VisaoGeralComponent,
+    ResumoComponent,
+    EquipamentoComponent,
+    GemasComponent,
+    PassivasComponent,
+    MinhasBuildsComponent,
+    FontesComponent,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './build.component.html',
   styleUrl: './build.component.scss',
@@ -32,52 +58,81 @@ const CHAVE: Record<Aba, string> = { resumo: 'summary', equipamento: 'gear', gem
 export class BuildComponent {
   protected b = inject(BuildService);
 
-  protected readonly aba = signal<Aba>('resumo');
+  protected readonly aba = signal<Aba>('visao');
   protected readonly slot = signal<string | null>(null);
 
   protected readonly grupos: { titulo: string; abas: { id: Aba; icon: string; title: string }[] }[] = [
     {
-      titulo: 'build.menu.character',
+      titulo: 'build.menu.guide',
       abas: [
-        { id: 'resumo', icon: 'target', title: 'build.tab.summary' },
-        { id: 'equipamento', icon: 'shirt', title: 'build.tab.gear' },
+        { id: 'visao', icon: 'book', title: 'build.tab.overview' },
         { id: 'gemas', icon: 'spark', title: 'build.tab.gems' },
+        { id: 'equipamento', icon: 'shirt', title: 'build.tab.gear' },
         { id: 'passivas', icon: 'branch', title: 'build.tab.passives' },
       ],
     },
     {
+      titulo: 'build.menu.character',
+      abas: [{ id: 'progresso', icon: 'target', title: 'build.tab.summary' }],
+    },
+    {
       titulo: 'build.menu.app',
       abas: [
-        { id: 'builds', icon: 'book', title: 'build.tab.builds' },
+        { id: 'builds', icon: 'library', title: 'build.tab.builds' },
         { id: 'fontes', icon: 'database', title: 'build.tab.sources' },
       ],
     },
   ];
 
+  /** Quanto da etapa você já tem; no menu só aparece com "Mostrar o que me falta" ligado. */
   protected readonly contagens = computed<Partial<Record<Aba, Contagem | null>>>(() => {
     const g = this.b.guia();
-    if (!g) return {};
+    if (!g || !this.b.mostrarFalta()) return {};
     return { equipamento: contagemDoEquipamento(g), gemas: contagemDasGemas(g), passivas: contagemDasPassivas(g) };
   });
 
   protected readonly chave = computed(() => CHAVE[this.aba()]);
-  protected readonly doPersonagem = computed(() => DO_PERSONAGEM.includes(this.aba()));
-  protected readonly seguida = computed(() => {
-    const r = this.b.estado()?.referencia;
-    return r?.tipo === 'pronta' ? r.build : null;
+  protected readonly daBuild = computed(() => DA_BUILD.includes(this.aba()));
+  /** Comparar com o seu personagem só quando ele foi lido e você pediu. */
+  protected readonly comparar = computed(() => this.b.mostrarFalta() && !!this.b.personagem());
+
+  protected readonly etapas = computed(() => {
+    const s = this.b.seguida();
+    const e = this.b.etapa();
+    if (!s) return [];
+    return s.conjuntos.map((c, i) => ({
+      indice: i,
+      titulo: this.b.tituloDaEtapa(c, i),
+      chave: c.titulo ?? '',
+      meta: { fase: this.b.nomeDaFase(c.fase), n: c.nivel },
+      on: i === (e?.indice ?? 0),
+      doSeuAto: i === e?.automatica,
+    }));
   });
-  protected readonly personagem = computed(() => {
-    const p = this.b.estado()?.personagem;
-    return p?.tipo === 'pronto' ? p.personagem.conjunto : null;
+
+  protected readonly equipamento = computed(() => {
+    const c = this.b.conjuntoSeguido();
+    return c ? compararEquipamento(this.b.personagem()?.itens ?? [], c.itens) : [];
   });
+  protected readonly passivas = computed(() => {
+    const c = this.b.conjuntoSeguido();
+    return c ? compararPassivas(this.b.personagem()?.passivas ?? SEM_PASSIVAS, c.passivas) : null;
+  });
+  /** Nomes das gemas que você tem (em qualquer grupo), para marcar as da build. */
+  protected readonly suasGemas = computed(() => {
+    const p = this.b.personagem();
+    if (!p || !this.comparar()) return null;
+    return new Set(p.gruposDeGemas.flatMap((g) => g.gemas.map((x) => (x.nome ?? '').trim().toLowerCase())));
+  });
+
   protected readonly semEquipamento = computed(() => {
-    const p = this.personagem();
-    return !!p && p.itens.length === 0 && (this.aba() === 'resumo' || this.aba() === 'equipamento');
+    const p = this.b.personagem();
+    return !!p && p.itens.length === 0 && (this.aba() === 'progresso' || (this.aba() === 'equipamento' && this.comparar()));
   });
   /** Nome, nível e onde o personagem está, para o cartão do topo do menu. */
   protected readonly cartao = computed(() => {
     const e = this.b.estado();
-    const doPob = this.personagem();
+    const doPob = this.b.personagem();
     const s = e?.situacao;
     return {
       nome: s?.personagem?.nome ?? null,
@@ -94,9 +149,15 @@ export class BuildComponent {
     inject(ActivatedRoute)
       .queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((q) => {
-        const tab = q.get('tab') as Aba | null;
-        if (tab && ABAS.includes(tab)) this.aba.set(tab);
+        const tab = q.get('tab');
+        if (tab === 'resumo') this.aba.set('progresso');
+        else if (tab && ABAS.includes(tab as Aba)) this.aba.set(tab as Aba);
       });
+  }
+
+  /** Clicar na etapa do seu ato volta a seguir o ato; qualquer outra fica fixa. */
+  protected escolherEtapa(indice: number, chave: string): void {
+    void this.b.escolherEtapa(indice === this.b.etapa()?.automatica ? null : chave);
   }
 
   protected irPara(destino: Destino | Aba): void {
@@ -105,6 +166,8 @@ export class BuildComponent {
       return;
     }
     if (destino.tela === 'equipamento') this.slot.set(destino.slot);
+    // Quem veio do que falta quer ver o que falta.
+    this.b.mudarMostrarFalta(true);
     this.aba.set(destino.tela);
   }
 }

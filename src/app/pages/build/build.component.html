@@ -33,14 +33,116 @@
   </nav>
 
   <div class="body">
-    <div class="set-head">
-      <h2>{{ 'build.tab.' + chave() | t }}</h2>
-      @if (doPersonagem()) {
+    @if (!b.disponivel()) {
+      <p class="aviso">{{ 'build.unavailable' | t }}</p>
+    }
+
+    @if (daBuild()) {
+      @let s = b.seguida();
+      @let c = b.conjuntoSeguido();
+      @if (s && c) {
+        <header class="hero card">
+          <div class="hero-topo">
+            <span class="hero-gema"><app-icone-gema [nome]="c.gemas.principal?.nomeIngles ?? s.resumo.skillPrincipal" [tamanho]="60" /></span>
+            <div class="hero-txt">
+              <span class="eyebrow">{{ 'build.hero.following' | t }}</span>
+              <h2>{{ s.nome }}</h2>
+              <p>
+                {{ s.resumo.ascendencia ?? s.resumo.classe }}
+                @if (c.gemas.principal; as p) {
+                  · {{ b.nomeDaGema(p) }}
+                }
+              </p>
+            </div>
+            @if (b.personagem()) {
+              <label class="switch falta">
+                <input type="checkbox" [checked]="b.mostrarFalta()" (change)="b.mudarMostrarFalta($any($event.target).checked)" />
+                {{ 'build.hero.showMissing' | t }}
+              </label>
+            }
+          </div>
+
+          @if (etapas().length > 1) {
+            <div class="etapas-cab">
+              <span class="eyebrow">{{ 'build.stage.title' | t }}</span>
+              <span class="nota">
+                @if (b.etapa()?.manual) {
+                  {{ 'build.stage.fixed' | t }}
+                  <button class="link-btn" (click)="b.escolherEtapa(null)">{{ 'build.stage.backToAct' | t }}</button>
+                } @else if (cartao().fase) {
+                  {{ 'build.stage.auto' | t: { fase: cartao().fase! } }}
+                } @else {
+                  {{ 'build.stage.autoLevel' | t }}
+                }
+              </span>
+            </div>
+            <div class="etapas" role="group" [attr.aria-label]="'build.stage.title' | t">
+              @for (x of etapas(); track x.indice) {
+                <button [class.on]="x.on" [attr.aria-pressed]="x.on" (click)="escolherEtapa(x.indice, x.chave)">
+                  <span class="t">{{ x.titulo }}</span>
+                  <small>{{ 'build.open.setMeta' | t: x.meta }}</small>
+                  @if (x.doSeuAto) {
+                    <span class="seu-ato">{{ 'build.stage.yourAct' | t }}</span>
+                  }
+                </button>
+              }
+            </div>
+          }
+        </header>
+
+        @if (aba() !== 'visao') {
+          <div class="secao-head">
+            <h3>{{ 'build.tab.' + chave() | t }}</h3>
+            <p>{{ (comparar() ? 'build.subCompare.' : 'build.sub.') + chave() | t }}</p>
+          </div>
+        }
+        @if (semEquipamento()) {
+          <p class="aviso">{{ 'build.warn.noGear' | t }}</p>
+        }
+
+        @switch (aba()) {
+          @case ('visao') {
+            <app-build-visao [conjunto]="c" [build]="s" (ir)="irPara($event)" />
+          }
+          @case ('gemas') {
+            <app-build-gemas [grupos]="c.gemas.grupos" [suas]="suasGemas()" />
+          }
+          @case ('equipamento') {
+            <app-build-equipamento [equipamento]="equipamento()" [comparar]="comparar()" [escolhido]="slot()" (escolher)="slot.set($event)" />
+          }
+          @case ('passivas') {
+            @if (passivas(); as p) {
+              <app-build-passivas [passivas]="p" [comparar]="comparar()" />
+            }
+          }
+        }
+      } @else {
+        <div class="set-head">
+          <h2>{{ 'build.tab.' + chave() | t }}</h2>
+        </div>
+        <section class="card vazio">
+          @let e = b.estado();
+          @if (e?.referencia?.tipo === 'calculando') {
+            <p>{{ 'build.follow.calculating' | t }}</p>
+          } @else if (e?.referencia?.tipo === 'erro') {
+            @if (e!.referencia.tipo === 'erro') {
+              <p class="erro">{{ b.mensagemDeErro(e!.referencia.erro) }}</p>
+            }
+          } @else {
+            <h3>{{ 'build.follow.none' | t }}</h3>
+            <p>{{ 'build.follow.howTo' | t }}</p>
+            <button class="btn primary small" (click)="irPara('builds')">{{ 'build.follow.goToBuilds' | t }}</button>
+          }
+        </section>
+      }
+    } @else if (aba() === 'progresso') {
+      <div class="set-head">
+        <h2>{{ 'build.tab.summary' | t }}</h2>
         <p>
-          @if (seguida(); as s) {
+          @if (b.seguida(); as s) {
             {{ 'build.comparing' | t }} <b class="seguida">{{ s.nome }}</b>
-            @if (b.guia()?.conjuntoDaReferencia?.titulo; as titulo) {
-              <span> · {{ titulo }}</span>
+            @if (b.guia()?.conjuntoDaReferencia; as cr) {
+              <span> · {{ b.tituloDaEtapa(cr, b.etapa()?.indice ?? 0) }}</span>
             }
           } @else if (b.estado()?.referencia?.tipo === 'calculando') {
             {{ 'build.follow.calculating' | t }}
@@ -48,52 +150,17 @@
             <button class="link-btn" (click)="irPara('builds')">{{ 'build.chooseToFollow' | t }}</button>
           }
         </p>
-      } @else {
-        <p>{{ 'build.sub.' + chave() | t }}</p>
+      </div>
+      @if (b.guia()?.atualizarPob) {
+        <p class="aviso">{{ 'build.warn.updatePob' | t }}</p>
       }
-    </div>
-
-    @if (!b.disponivel()) {
-      <p class="aviso">{{ 'build.unavailable' | t }}</p>
-    }
-    @if (doPersonagem() && b.guia()?.atualizarPob) {
-      <p class="aviso">{{ 'build.warn.updatePob' | t }}</p>
-    }
-    @if (semEquipamento()) {
-      <p class="aviso">{{ 'build.warn.noGear' | t }}</p>
-    }
-
-    @if (doPersonagem()) {
+      @if (semEquipamento()) {
+        <p class="aviso">{{ 'build.warn.noGear' | t }}</p>
+      }
       @let e = b.estado();
       @let g = b.guia();
-      @if (e && g && personagem()) {
-        @if (aba() === 'resumo') {
-          <app-build-resumo [guia]="g" [personagem]="personagem()!" (ir)="irPara($event)" />
-        } @else if (!g.conjuntoDaReferencia) {
-          <section class="card vazio">
-            @switch (e.referencia.tipo) {
-              @case ('calculando') {
-                <p>{{ 'build.follow.calculating' | t }}</p>
-              }
-              @case ('erro') {
-                @if (e.referencia.tipo === 'erro') {
-                  <p class="erro">{{ b.mensagemDeErro(e.referencia.erro) }}</p>
-                }
-              }
-              @default {
-                <h3>{{ 'build.follow.none' | t }}</h3>
-                <p>{{ 'build.follow.howTo' | t }}</p>
-                <button class="btn primary small" (click)="irPara('builds')">{{ 'build.follow.goToBuilds' | t }}</button>
-              }
-            }
-          </section>
-        } @else if (aba() === 'equipamento') {
-          <app-build-equipamento [equipamento]="g.equipamento ?? []" [escolhido]="slot()" (escolher)="slot.set($event)" />
-        } @else if (aba() === 'gemas') {
-          <app-build-gemas [gemas]="g.gemas ?? []" />
-        } @else if (aba() === 'passivas' && g.passivas) {
-          <app-build-passivas [passivas]="g.passivas" />
-        }
+      @if (e && g && b.personagem()) {
+        <app-build-resumo [guia]="g" [personagem]="b.personagem()!" (ir)="irPara($event)" />
       } @else if (e) {
         <section class="card vazio">
           <h3>{{ 'build.char.title' | t }}</h3>
@@ -112,10 +179,16 @@
           }
         </section>
       }
-    } @else if (aba() === 'builds') {
-      <app-build-minhas />
-    } @else if (aba() === 'fontes') {
-      <app-build-fontes />
+    } @else {
+      <div class="set-head">
+        <h2>{{ 'build.tab.' + chave() | t }}</h2>
+        <p>{{ 'build.sub.' + chave() | t }}</p>
+      </div>
+      @if (aba() === 'builds') {
+        <app-build-minhas />
+      } @else {
+        <app-build-fontes />
+      }
     }
   </div>
 </div>

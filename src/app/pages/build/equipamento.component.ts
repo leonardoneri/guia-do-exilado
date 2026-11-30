@@ -38,7 +38,10 @@ function valorDoMod(linha: string): string {
   return numeros ? numeros.join(' / ') : '✓';
 }
 
-/** Equipamento: boneco do inventário com cada lugar marcado, e os mods da build no lugar escolhido. */
+/**
+ * Equipamento: boneco do inventário com os itens da build e, no lugar escolhido, o item e os mods a procurar.
+ * Com `comparar`, cada lugar e cada mod ficam marcados com o que o seu item já tem.
+ */
 @Component({
   selector: 'app-build-equipamento',
   imports: [TPipe, ArteComponent, IconeDoItemComponent, MarcaComponent],
@@ -49,18 +52,24 @@ function valorDoMod(linha: string): string {
 export class EquipamentoComponent {
   protected b = inject(BuildService);
   readonly equipamento = input.required<EspacoDoEquipamento[]>();
+  /** false: mostra só os itens da build (o que procurar); true: marca o que o seu item já tem. */
+  readonly comparar = input(false);
   readonly escolhido = input<string | null>(null);
   readonly escolher = output<string>();
 
   protected readonly espacos = computed(() =>
     this.equipamento()
-      .filter((e) => LUGAR_NO_BONECO[e.slot])
+      .filter((e) => LUGAR_NO_BONECO[e.slot] && (this.comparar() || e.daBuild))
       .map((e) => {
         const item = e.daBuild ?? e.seu;
         const c = contagemDoEspaco(e);
-        return { e, lugar: LUGAR_NO_BONECO[e.slot], arte: item ? arteDoItem(item) : null, nome: item?.nome ?? '', estado: estadoDoEspaco(e), ...c };
+        const estado: Estado = this.comparar() ? estadoDoEspaco(e) : 'neutro';
+        return { e, lugar: LUGAR_NO_BONECO[e.slot], arte: item ? arteDoItem(item) : null, nome: item?.nome ?? '', estado, ...c };
       }),
   );
+
+  /** O autor não pôs itens nesta etapa no Path of Building. */
+  protected readonly semItensDaBuild = computed(() => !this.equipamento().some((e) => e.daBuild));
 
   /** Sem escolha, abre no primeiro lugar em que falta algo. */
   protected readonly atual = computed(() => {
@@ -82,6 +91,12 @@ export class EquipamentoComponent {
       daBuild: !!a.e.daBuild,
       unico: a.e.unico,
       mods: a.e.mods.map((m) => ({ ...m, valor: m.seu ? valorDoMod(m.seu) : null })),
+      // Sem comparar: o item da build como ele é (runas, implícitos e explícitos).
+      blocos: [
+        { chave: 'build.gear.runes', linhas: [...(item.encantamentos ?? []), ...(item.modsDeRuna ?? [])] },
+        { chave: 'build.gear.implicit', linhas: item.implicitos ?? [] },
+        { chave: 'build.gear.explicit', linhas: item.explicitos ?? [] },
+      ].filter((x) => x.linhas.length),
       seu: a.e.seu,
       seuTitulo: a.e.seu ? tituloDoItem(a.e.seu) : null,
       seuRaridade: a.e.seu ? raridade(a.e.seu) : null,

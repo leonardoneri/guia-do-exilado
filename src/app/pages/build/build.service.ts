@@ -3,6 +3,9 @@ import type { EstadoDaReferencia, EstadoDoAcompanhamento } from '../../core/buil
 import { contagemDoEspaco } from '../../core/build/acompanhamento/equipamento';
 import type { GuiaDoAcompanhamento } from '../../core/build/acompanhamento/comparacao';
 import type { BuildAberta, ErroBuildSalva, ItemDaLista, ResultadoBuildSalva } from '../../core/build/build/builds-salvas';
+import type { ConjuntoDaBuild } from '../../core/build/build/importar-build';
+import type { GemaExplicada } from '../../core/build/gemas/gemas';
+import type { NumerosDoConjunto } from '../../core/build/motor-pob/motor-pob';
 import { fasesDoJogo } from '../../core/build/fases/fases';
 import { bridge } from '../../core/bridge';
 import { I18n } from '../../core/i18n/i18n';
@@ -19,6 +22,16 @@ export const contagemDasGemas = (g: GuiaDoAcompanhamento): Contagem | null =>
   g.gemas ? marcadas(g.gemas.flatMap((x) => [x.skill, ...x.suportes])) : null;
 export const contagemDasPassivas = (g: GuiaDoAcompanhamento): Contagem | null =>
   g.passivas ? marcadas(g.passivas.notaveis) : null;
+
+const CHAVE_MOSTRAR_FALTA = 'build.mostrarFalta';
+
+function lerPreferencia(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_MOSTRAR_FALTA) === '1';
+  } catch {
+    return false;
+  }
+}
 
 export function idDaReferencia(referencia: EstadoDaReferencia): string | null {
   if (referencia.tipo === 'nenhuma') return null;
@@ -46,7 +59,44 @@ export class BuildService {
     return e ? idDaReferencia(e.referencia) : null;
   });
 
+  /** A build que você segue, já calculada. */
+  readonly seguida = computed<BuildAberta | null>(() => {
+    const r = this.estado()?.referencia;
+    return r?.tipo === 'pronta' ? r.build : null;
+  });
+  readonly etapa = computed(() => this.estado()?.etapa ?? null);
+  /** A etapa (conjunto) da build seguida que vale agora. */
+  readonly conjuntoSeguido = computed<ConjuntoDaBuild | null>(() => {
+    const s = this.seguida();
+    const e = this.etapa();
+    return s ? (s.conjuntos[e?.indice ?? 0] ?? null) : null;
+  });
+  /** O seu personagem, lido do PoB. */
+  readonly personagem = computed<NumerosDoConjunto | null>(() => {
+    const p = this.estado()?.personagem;
+    return p?.tipo === 'pronto' ? p.personagem.conjunto : null;
+  });
+
+  /** Mostrar, nas telas da build, o que você já tem e o que falta. Fica guardado neste computador. */
+  readonly mostrarFalta = signal(lerPreferencia());
+
   private iniciado = false;
+
+  mudarMostrarFalta(ligado: boolean): void {
+    this.mostrarFalta.set(ligado);
+    try {
+      localStorage.setItem(CHAVE_MOSTRAR_FALTA, ligado ? '1' : '0');
+    } catch {
+      // Sem armazenamento: vale só nesta sessão.
+    }
+  }
+
+  /** Fixa a etapa da build seguida; null volta a seguir a fase do jogo. */
+  escolherEtapa = (titulo: string | null) => bridge.build.escolherEtapa(titulo);
+
+  tituloDaEtapa(c: { titulo: string | null }, indice: number): string {
+    return c.titulo ?? this.i18n.t('build.open.set', { n: indice + 1 });
+  }
 
   iniciar(): void {
     if (this.iniciado) return;
@@ -127,6 +177,11 @@ export class BuildService {
     if (slot.startsWith('Charm')) return this.i18n.t('build.slot.charm');
     if (slot.startsWith('Jewel')) return this.i18n.t('build.slot.jewel');
     return slot;
+  }
+
+  /** Sempre "nome em português (nome em inglês)"; sem tradução oficial, só o nome em inglês. */
+  nomeDaGema(g: GemaExplicada): string {
+    return g.nomePt && this.i18n.lang() === 'pt-BR' ? `${g.nomePt} (${g.nomeIngles})` : g.nomeIngles;
   }
 
   mensagemDeErro(erro: ErroBuildSalva): string {

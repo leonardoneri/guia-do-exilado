@@ -23,6 +23,9 @@ export type EstadoDoAcompanhamento = {
   arquivosDoPob: ArquivoDoPob[]
   personagem: EstadoDoPersonagem
   referencia: EstadoDaReferencia
+  // Etapa da build seguida que vale agora (`manual` quando foi você que escolheu) e a que vale pela fase
+  // do jogo (`automatica`). null sem build pronta.
+  etapa: { indice: number; manual: boolean; automatica: number } | null
   // Veredito, comparação e próximos passos; só existe com o personagem calculado.
   guia: GuiaDoAcompanhamento | null
 }

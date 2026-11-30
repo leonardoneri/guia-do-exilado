@@ -5,7 +5,7 @@ import { MarcaComponent } from './item-do-jogo.component';
 
 type Notavel = ComparacaoDePassivas['notaveis'][number];
 
-/** Passivas: pontos gastos contra os da build, e os notáveis e keystones (os que faltam primeiro). */
+/** Passivas: os pontos e os notáveis e keystones da build; comparando, os seus contra os dela (os que faltam primeiro). */
 @Component({
   selector: 'app-build-passivas',
   imports: [TPipe, MarcaComponent],
@@ -13,9 +13,13 @@ type Notavel = ComparacaoDePassivas['notaveis'][number];
   template: `
     <div class="pontos">
       @for (p of pontos(); track p.chave) {
-        <section class="card numero" [class.abaixo]="p.seus < p.daBuild">
+        <section class="card numero" [class.abaixo]="comparar() && p.seus < p.daBuild" [class.neutro]="!comparar()">
           <span class="eyebrow">{{ p.chave | t }}</span>
-          <strong>{{ p.seus }}<small> / {{ p.daBuild }}</small></strong>
+          @if (comparar()) {
+            <strong>{{ p.seus }}<small> / {{ p.daBuild }}</small></strong>
+          } @else {
+            <strong>{{ p.daBuild }}</strong>
+          }
         </section>
       }
     </div>
@@ -26,8 +30,12 @@ type Notavel = ComparacaoDePassivas['notaveis'][number];
           <p class="set-group">{{ g.titulo | t }}</p>
           <ul class="notaveis">
             @for (n of g.lista; track $index) {
-              <li [class.falta]="!n.tem">
-                <app-marca [tem]="n.tem" [tamanho]="18" />
+              <li [class.falta]="comparar() && !n.tem">
+                @if (comparar()) {
+                  <app-marca [tem]="n.tem" [tamanho]="18" />
+                } @else {
+                  <span class="losango" [class.keystone]="n.keystone" aria-hidden="true"></span>
+                }
                 {{ n.nome }}
               </li>
             }
@@ -41,6 +49,8 @@ type Notavel = ComparacaoDePassivas['notaveis'][number];
 })
 export class PassivasComponent {
   readonly passivas = input.required<ComparacaoDePassivas>();
+  /** false: só o que a build pega; true: marca o que você já pegou. */
+  readonly comparar = input(false);
 
   protected readonly pontos = computed(() => [
     { chave: 'build.pass.points', ...this.passivas().pontos },
@@ -49,7 +59,7 @@ export class PassivasComponent {
 
   protected readonly grupos = computed(() => {
     const n = this.passivas().notaveis;
-    const ordem = (lista: Notavel[]) => [...lista.filter((x) => !x.tem), ...lista.filter((x) => x.tem)];
+    const ordem = (lista: Notavel[]) => (this.comparar() ? [...lista.filter((x) => !x.tem), ...lista.filter((x) => x.tem)] : lista);
     return [
       { titulo: 'build.pass.keystones', lista: ordem(n.filter((x) => x.keystone)) },
       { titulo: 'build.pass.asc', lista: ordem(n.filter((x) => x.ascendencia && !x.keystone)) },

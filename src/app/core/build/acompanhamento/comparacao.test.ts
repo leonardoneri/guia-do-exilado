@@ -4,6 +4,7 @@ import {
   compararComReferencia,
   compararPassivas,
   conjuntoParaAFase,
+  etapaDaReferencia,
   gemasDaBuild,
   guiaDoAcompanhamento,
 } from './comparacao'
@@ -51,6 +52,32 @@ describe('conjunto da referência para a fase', () => {
 
   it('antes do primeiro conjunto, é o primeiro', () => {
     expect(conjuntoParaAFase(conjuntos, 'ato-1').titulo).toBe('Act 2')
+  })
+})
+
+describe('etapa da build seguida', () => {
+  const conjuntos = [conjunto('Act 2', 'ato-2'), conjunto('Act 4', 'ato-4'), conjunto('Endgame', 'mapas-iniciais')]
+
+  it('sem escolha, é a etapa da fase em que você está', () => {
+    expect(etapaDaReferencia(conjuntos, 'ato-4', null)).toEqual({ indice: 1, manual: false })
+  })
+
+  it('a etapa escolhida por você vale mesmo em outra fase', () => {
+    expect(etapaDaReferencia(conjuntos, 'ato-2', 'Endgame')).toEqual({ indice: 2, manual: true })
+  })
+
+  it('se a etapa escolhida sumiu da build, volta a seguir a fase', () => {
+    expect(etapaDaReferencia(conjuntos, 'ato-2', 'Tier 4')).toEqual({ indice: 0, manual: false })
+  })
+
+  it('a comparação usa a etapa escolhida', () => {
+    const referencia = [
+      conjunto('Act 2', 'ato-2', { gruposDeGemas: [{ principal: true, gemas: [gema('Spark')] }] }),
+      conjunto('Endgame', 'mapas-iniciais', { gruposDeGemas: [{ principal: true, gemas: [gema('Arc')] }] }),
+    ]
+    const guia = guiaDoAcompanhamento({ personagem: numeros({}), nivelNoJogo: null, faseDoJogo: 'ato-2', referencia, etapa: 1 })
+    expect(guia.conjuntoDaReferencia?.titulo).toBe('Endgame')
+    expect(guia.falta?.skillPrincipal).toBe('Arc')
   })
 })
 

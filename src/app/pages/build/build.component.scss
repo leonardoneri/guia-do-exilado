@@ -120,6 +120,8 @@
 .body {
   padding: 26px 40px 40px;
   overflow-y: auto;
+  /* Os cartões de item escondidos (posição absoluta) não podem abrir rolagem para o lado. */
+  overflow-x: hidden;
   min-width: 0;
 }
 
@@ -162,5 +164,149 @@
   }
   .erro {
     color: var(--danger);
+  }
+}
+
+/* Cabeçalho da build seguida: nome, skill principal e as etapas (como as variantes de um guia de build) */
+.hero {
+  position: relative;
+  margin-bottom: 22px;
+  padding: 20px 24px 18px;
+  overflow: hidden;
+  &::before {
+    content: '';
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, var(--copper), rgba(194, 122, 67, 0));
+  }
+}
+.hero-topo {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.hero-gema {
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  flex: none;
+  border: 1px solid var(--line-2);
+  border-radius: 12px;
+  background: radial-gradient(circle at 50% 40%, rgba(194, 122, 67, 0.14), transparent 70%), #110e0c;
+}
+.hero-txt {
+  min-width: 0;
+  flex: 1;
+  h2 {
+    margin: 2px 0 2px;
+    font-family: var(--font-title);
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    color: var(--title);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  p {
+    margin: 0;
+    color: var(--text-2);
+  }
+}
+.falta {
+  flex: none;
+  font-size: var(--fs-sm);
+}
+
+.etapas-cab {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 14px;
+  margin: 18px 0 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  .nota {
+    color: var(--muted);
+    font-size: var(--fs-sm);
+  }
+  .link-btn {
+    margin-left: 6px;
+  }
+}
+.etapas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  button {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    flex: none;
+    max-width: 15rem;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-2);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      border-color 0.15s,
+      background 0.15s,
+      color 0.15s;
+    .t {
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: var(--fs-sm);
+    }
+    small {
+      color: var(--muted);
+      font-size: var(--fs-xs);
+    }
+    &:hover {
+      border-color: var(--line-2);
+      color: var(--text);
+    }
+    &.on {
+      border-color: #7a5a35;
+      background: #2d2116;
+      color: #f4d9b0;
+    }
+    &:focus-visible {
+      outline: 2px solid var(--copper-2);
+      outline-offset: 2px;
+    }
+  }
+  .seu-ato {
+    margin-top: 3px;
+    padding: 0 7px;
+    border-radius: 999px;
+    border: 1px solid rgba(194, 122, 67, 0.5);
+    color: var(--copper-2);
+    font-size: var(--fs-xs);
+  }
+}
+
+.secao-head {
+  margin: 0 0 14px;
+  h3 {
+    margin: 0 0 2px;
+    font-family: var(--font-title);
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    color: var(--title);
+  }
+  p {
+    margin: 0;
+    color: var(--muted);
+    font-size: var(--fs-sm);
   }
 }

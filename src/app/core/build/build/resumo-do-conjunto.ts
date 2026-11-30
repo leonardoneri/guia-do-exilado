@@ -84,6 +84,8 @@ export type GemasDoConjunto = {
   suportes: GemaExplicada[]
   // Outras skills da build, agrupadas por papel, na ordem de `ordemDosPapeis`.
   outras: { papel: PapelDaSkill; gemas: GemaExplicada[] }[]
+  // Cada grupo de gemas ligadas com uma skill, o da skill principal primeiro (grupo só de suportes fica de fora).
+  grupos: { principal: boolean; skill: GemaExplicada; suportes: GemaExplicada[] }[]
 }
 
 const ordemDosPapeis: PapelDaSkill[] = ['dano', 'movimento', 'aura-buff', 'lacaio', 'maldicao-marca', 'grito', 'gatilho']
@@ -106,7 +108,15 @@ export function explicarGemas({ gruposDeGemas, skillPrincipal }: NumerosDoConjun
     }
   }
 
+  const grupos = [...gruposDeGemas.filter((g) => g.principal), ...gruposDeGemas.filter((g) => !g.principal)].flatMap((grupo) => {
+    const skill = grupo === grupoPrincipal && gemaPrincipal ? gemaPrincipal : grupo.gemas.find((g) => !g.suporte)
+    if (!skill) return []
+    const suportes = grupo.gemas.filter((g) => g.suporte).map((g) => explicarGema(g, base))
+    return [{ principal: grupo.principal, skill: explicarGema(skill, base), suportes }]
+  })
+
   return {
+    grupos,
     principal: gemaPrincipal ? explicarGema(gemaPrincipal, base) : null,
     suportes: (grupoPrincipal?.gemas ?? []).filter((g) => g.suporte).map((g) => explicarGema(g, base)),
     outras: ordemDosPapeis.filter((p) => porPapel.has(p)).map((papel) => ({ papel, gemas: porPapel.get(papel)! })),

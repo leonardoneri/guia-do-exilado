@@ -6,6 +6,8 @@ export type Configuracoes = {
   pastaDoPob: string | null
   arquivoDoPersonagem: string | null
   buildDeReferencia: string | null
+  // Etapa (título do conjunto) escolhida em cada build; sem entrada, a etapa segue a fase do jogo.
+  etapas: Record<string, string>
 }
 
 const padrao: Configuracoes = {
@@ -13,6 +15,7 @@ const padrao: Configuracoes = {
   pastaDoPob: null,
   arquivoDoPersonagem: null,
   buildDeReferencia: null,
+  etapas: {},
 }
 
 export function abrirConfiguracoes(armazenamento: Armazenamento) {

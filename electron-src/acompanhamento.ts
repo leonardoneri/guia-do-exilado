@@ -1,4 +1,5 @@
-import { guiaDoAcompanhamento, type GuiaDoAcompanhamento } from '../src/app/core/build/acompanhamento/comparacao'
+import { faseDoNivel } from '../src/app/core/build/acompanhamento/avaliacao'
+import { etapaDaReferencia, guiaDoAcompanhamento, type GuiaDoAcompanhamento } from '../src/app/core/build/acompanhamento/comparacao'
 import type { EstadoDaReferencia, EstadoDoAcompanhamento, EstadoDoPersonagem } from '../src/app/core/build/acompanhamento/estado'
 import type { BuildAberta, BuildsSalvas } from '../src/app/core/build/build/builds-salvas'
 import type { abrirConfiguracoes } from './configuracoes'
@@ -37,6 +38,15 @@ export function iniciarAcompanhamento({ configuracoes, clientTxtDoApp, motor, bu
   let referencia: EstadoDaReferencia = { tipo: 'nenhuma' }
 
   const pastaDoPob = () => configuracoes.ler().pastaDoPob ?? pastaPadraoDoPob
+  // Fase para escolher a etapa sozinho: a do jogo; sem o jogo, a do nível do personagem; sem nada, o começo.
+  const faseAtual = () =>
+    situacao.fase ?? faseDoNivel(personagem.tipo === 'pronto' ? personagem.personagem.conjunto.nivel : situacao.personagem?.nivel ?? 1)
+  const etapa = () => {
+    if (referencia.tipo !== 'pronta') return null
+    const { conjuntos, id } = referencia.build
+    const escolhida = configuracoes.ler().etapas?.[id] ?? null
+    return { ...etapaDaReferencia(conjuntos, faseAtual(), escolhida), automatica: etapaDaReferencia(conjuntos, faseAtual(), null).indice }
+  }
   const guia = (): GuiaDoAcompanhamento | null =>
     personagem.tipo !== 'pronto'
       ? null
@@ -45,6 +55,7 @@ export function iniciarAcompanhamento({ configuracoes, clientTxtDoApp, motor, bu
           nivelNoJogo: situacao.personagem?.nivel ?? null,
           faseDoJogo: situacao.fase,
           referencia: referencia.tipo === 'pronta' ? referencia.build.conjuntos : null,
+          etapa: etapa()?.indice ?? null,
         })
   const estado = (): EstadoDoAcompanhamento => ({
     clientTxt,
@@ -53,6 +64,7 @@ export function iniciarAcompanhamento({ configuracoes, clientTxtDoApp, motor, bu
     arquivosDoPob,
     personagem,
     referencia,
+    etapa: etapa(),
     guia: guia(),
   })
   const avisar = () => aoMudar(estado())
@@ -150,6 +162,15 @@ export function iniciarAcompanhamento({ configuracoes, clientTxtDoApp, motor, bu
       if (!ehAReferencia(id) || referencia.tipo !== 'pronta') return
       const build = referencia.build
       referencia = { tipo: 'pronta', build: { ...build, conjuntos: build.conjuntos.map((c) => (c.titulo === titulo ? { ...c, fase } : c)) } }
+      avisar()
+    },
+    // Fixa a etapa da build seguida (título do conjunto); null volta a seguir a fase do jogo.
+    escolherEtapa(titulo: string | null) {
+      if (referencia.tipo !== 'pronta') return
+      const etapas = { ...(configuracoes.ler().etapas ?? {}) }
+      if (titulo === null) delete etapas[referencia.build.id]
+      else etapas[referencia.build.id] = titulo
+      configuracoes.mudar({ etapas })
       avisar()
     },
     buildRemovida(id: string) {

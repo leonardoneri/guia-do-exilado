@@ -23,6 +23,7 @@ contextBridge.exposeInMainWorld('exilado', {
     versaoDoPob: () => ipcRenderer.invoke('build:versao-do-pob'),
     estado: () => ipcRenderer.invoke('build:estado'),
     seguir: (id) => ipcRenderer.invoke('build:seguir', id),
+    escolherEtapa: (titulo) => ipcRenderer.invoke('build:escolher-etapa', titulo),
     escolherPersonagem: (caminho) => ipcRenderer.invoke('build:escolher-personagem', caminho),
     escolherPastaDoPob: () => ipcRenderer.invoke('build:escolher-pasta-do-pob'),
     onEstado: on('build:acompanhamento'),

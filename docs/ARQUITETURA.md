@@ -77,7 +77,10 @@ Não lê memória nem a tela do jogo: o personagem vem do arquivo que o próprio
 | `electron-src/` | Parte do processo principal da aba (IPC `build:*`, protocolo `poeguia-arte://` das imagens do poe2db, leitura da pasta do PoB). Compilado com esbuild para `electron/build.cjs` (gerado, fora do git) |
 | `electron/motor-pob/` | `trabalhador.cjs` (processo filho que carrega o `lua51.dll` do PoB pelo koffi) e `poeguia.lua` (ponte que devolve os números) |
 | `vendor/motor-pob/` | PoB 0.23.1 baixado por `scripts/preparar-motor-pob.mjs` (fora do git; vai no instalador, fora do asar) |
-| `src/app/pages/build/` | Tela: Resumo, Equipamento (boneco), Gemas, Passivas, Minhas builds, De onde lê |
+| `src/app/pages/build/` | Tela no jeito de um guia de build: a build seguida em primeiro plano (Visão geral, Gemas, Equipamento, Passivas da etapa) e o personagem em segundo ("Mostrar o que me falta" e Seu progresso); mais Minhas builds e De onde lê |
+
+**Etapa:** cada conjunto (loadout) da build é uma etapa. Sem escolha, vale a da fase do jogo (`etapaDaReferencia` em `acompanhamento/comparacao.ts`);
+clicar numa etapa a fixa (`etapas` em `build-config.json`, por build, guardada pelo título do conjunto) e a comparação passa a usar ela.
 
 `npm run preparar-build` baixa o motor e gera `electron/build.cjs`; `dev`, `app`, `dist` e `dist:teste` já rodam ele antes.
 Sem `electron/build.cjs`, o resto do app abre normalmente e a aba avisa. Dados em `userData`: `builds-salvas.json`, `build-config.json`
