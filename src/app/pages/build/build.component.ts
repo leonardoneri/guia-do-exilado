@@ -6,24 +6,23 @@ import { compararEquipamento } from '../../core/build/acompanhamento/equipamento
 import { listaDeAtributos, listaDeIds } from '../../core/build/arvore/arvore';
 import { TPipe } from '../../core/i18n/i18n';
 import { IconComponent } from '../../shared/icon.component';
-import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento, type Contagem } from './build.service';
+import { BuildService, contagemDasPassivas, type Contagem } from './build.service';
 import { EquipamentoComponent } from './equipamento.component';
 import { FontesComponent } from './fontes.component';
-import { GemasComponent } from './gemas.component';
 import { MinhasBuildsComponent } from './minhas-builds.component';
 import { PassivasComponent } from './passivas.component';
 import { ResumoComponent, type Destino } from './resumo.component';
 import { VisaoGeralComponent } from './visao-geral.component';
 
-export type Aba = 'visao' | 'gemas' | 'equipamento' | 'passivas' | 'progresso' | 'builds' | 'fontes';
-const ABAS: Aba[] = ['visao', 'gemas', 'equipamento', 'passivas', 'progresso', 'builds', 'fontes'];
+export type Aba = 'visao' | 'passivas' | 'progresso' | 'builds' | 'fontes';
+const ABAS: Aba[] = ['visao', 'passivas', 'progresso', 'builds', 'fontes'];
 /** As abas que mostram a build seguida (com o cabeçalho dela e a escolha da etapa). */
-const DA_BUILD: Aba[] = ['visao', 'gemas', 'equipamento', 'passivas'];
+const DA_BUILD: Aba[] = ['visao', 'passivas'];
+/** Gemas e Equipamento viraram partes da Visão geral; endereços antigos (?tab=gemas) caem nela. */
+const ANTIGAS: Record<string, Aba> = { gemas: 'visao', equipamento: 'visao', resumo: 'progresso' };
 /** Sufixo das chaves de texto de cada aba (build.tab.*, build.sub.*). */
 const CHAVE: Record<Aba, string> = {
   visao: 'overview',
-  gemas: 'gems',
-  equipamento: 'gear',
   passivas: 'passives',
   progresso: 'summary',
   builds: 'builds',
@@ -33,9 +32,9 @@ const CHAVE: Record<Aba, string> = {
 const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
 
 /**
- * Aba Build, no jeito de um guia de build: a build que você segue em primeiro plano (visão geral, gemas,
- * equipamento e passivas da etapa escolhida) e o seu personagem em segundo (o que falta, se você quiser ver,
- * e a tela Seu progresso). Abre numa aba com ?tab=gemas etc.
+ * Aba Build, no jeito de um guia de build: a build que você segue em primeiro plano (a visão geral, com
+ * equipamento, gemas e como jogar, e as passivas da etapa escolhida) e o seu personagem em segundo (o que falta,
+ * se você quiser ver, e a tela Seu progresso). Abre numa aba com ?tab=passivas etc.
  */
 @Component({
   selector: 'app-build',
@@ -45,7 +44,6 @@ const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
     VisaoGeralComponent,
     ResumoComponent,
     EquipamentoComponent,
-    GemasComponent,
     PassivasComponent,
     MinhasBuildsComponent,
     FontesComponent,
@@ -65,8 +63,6 @@ export class BuildComponent {
       titulo: 'build.menu.guide',
       abas: [
         { id: 'visao', icon: 'book', title: 'build.tab.overview' },
-        { id: 'gemas', icon: 'spark', title: 'build.tab.gems' },
-        { id: 'equipamento', icon: 'shirt', title: 'build.tab.gear' },
         { id: 'passivas', icon: 'branch', title: 'build.tab.passives' },
       ],
     },
@@ -87,7 +83,7 @@ export class BuildComponent {
   protected readonly contagens = computed<Partial<Record<Aba, Contagem | null>>>(() => {
     const g = this.b.guia();
     if (!g || !this.b.mostrarFalta()) return {};
-    return { equipamento: contagemDoEquipamento(g), gemas: contagemDasGemas(g), passivas: contagemDasPassivas(g) };
+    return { passivas: contagemDasPassivas(g) };
   });
 
   protected readonly chave = computed(() => CHAVE[this.aba()]);
@@ -134,7 +130,7 @@ export class BuildComponent {
 
   protected readonly semEquipamento = computed(() => {
     const p = this.b.personagem();
-    return !!p && p.itens.length === 0 && (this.aba() === 'progresso' || (this.aba() === 'equipamento' && this.comparar()));
+    return !!p && p.itens.length === 0 && (this.aba() === 'progresso' || (this.aba() === 'visao' && this.comparar()));
   });
   /** Nome, nível e onde o personagem está, para o cartão do topo do menu. */
   protected readonly cartao = computed(() => {
@@ -159,7 +155,7 @@ export class BuildComponent {
     this.rota.queryParamMap.pipe(takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((q) => {
         const tab = q.get('tab') ?? this.b.ultimaAba;
-        if (tab === 'resumo') this.aba.set('progresso');
+        if (tab && ANTIGAS[tab]) this.aba.set(ANTIGAS[tab]);
         else if (tab && ABAS.includes(tab as Aba)) this.aba.set(tab as Aba);
       });
   }
@@ -176,9 +172,9 @@ export class BuildComponent {
       return;
     }
     if (destino.tela === 'equipamento') this.slot.set(destino.slot);
-    // Quem veio do que falta quer ver o que falta.
+    // Quem veio do que falta quer ver o que falta; gemas e equipamento ficam na Visão geral.
     this.b.mudarMostrarFalta(true);
-    this.mudarAba(destino.tela);
+    this.mudarAba('visao');
   }
 
   /** A aba também vai para o endereço (?tab=): quem volta para a Build cai na aba em que estava. */

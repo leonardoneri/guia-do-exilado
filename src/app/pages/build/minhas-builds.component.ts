@@ -1,17 +1,21 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { compararEquipamento } from '../../core/build/acompanhamento/equipamento';
 import type { ConjuntoDaBuild } from '../../core/build/build/importar-build';
-import { fasesDoJogo, resistenciasNaFase } from '../../core/build/fases/fases';
-import type { GemaExplicada } from '../../core/build/gemas/gemas';
+import { fasesDoJogo } from '../../core/build/fases/fases';
 import { I18n, TPipe } from '../../core/i18n/i18n';
 import { BuildService } from './build.service';
-import { IconeDaGemaComponent, IconeDoItemComponent } from './item-do-jogo.component';
+import { EquipamentoComponent } from './equipamento.component';
+import { VisaoGeralComponent } from './visao-geral.component';
 
-/** Minhas builds: importar, a lista das builds guardadas (seguir, atualizar, renomear, remover) e a build aberta. */
+/**
+ * Minhas builds: importar e a lista das builds guardadas (seguir, atualizar, renomear, remover) em cima; embaixo,
+ * a build aberta inteira, organizada como a Visão geral: os itens da build no boneco, como jogar, as skills e o
+ * perfil de cada etapa. Sem comparar com o seu personagem: aqui é a build de referência como o autor montou.
+ */
 @Component({
   selector: 'app-build-minhas',
-  imports: [TPipe, FormsModule, NgTemplateOutlet, IconeDaGemaComponent, IconeDoItemComponent],
+  imports: [TPipe, FormsModule, EquipamentoComponent, VisaoGeralComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './minhas-builds.component.html',
   styleUrl: './telas.scss',
@@ -24,17 +28,17 @@ export class MinhasBuildsComponent {
   protected readonly renomeando = signal<{ id: string; nome: string } | null>(null);
   protected readonly removendo = signal<string | null>(null);
   protected readonly selecionado = signal(0);
+  protected readonly slot = signal<string | null>(null);
   protected readonly fases = fasesDoJogo;
 
   private data = computed(() => new Intl.DateTimeFormat(this.i18n.lang(), { dateStyle: 'short', timeStyle: 'short' }));
-  private numero = computed(() => new Intl.NumberFormat(this.i18n.lang(), { maximumFractionDigits: 0 }));
   protected formatarData = (iso: string) => this.data().format(new Date(iso));
-  protected formatarNumero = (n: number) => this.numero().format(n);
 
   protected readonly conjunto = computed<ConjuntoDaBuild | null>(() => this.b.aberta()?.conjuntos[this.selecionado()] ?? null);
-  protected readonly resistencias = computed(() => {
+  /** Os itens da etapa como a build pede (sem o seu personagem). */
+  protected readonly equipamento = computed(() => {
     const c = this.conjunto();
-    return c ? resistenciasNaFase(c.resistencias, c.fase) : null;
+    return c ? compararEquipamento([], c.itens) : [];
   });
 
   constructor() {
@@ -63,10 +67,15 @@ export class MinhasBuildsComponent {
     if (await this.b.reimportar(id)) this.abriuNova();
   }
 
+  protected escolherConjunto(indice: number): void {
+    this.selecionado.set(indice);
+    this.slot.set(null);
+  }
+
   /** Abre no conjunto marcado como ativo no PoB. */
   private abriuNova(): void {
     const a = this.b.aberta();
-    this.selecionado.set(Math.max(a?.conjuntos.findIndex((c) => c.ativo) ?? 0, 0));
+    this.escolherConjunto(Math.max(a?.conjuntos.findIndex((c) => c.ativo) ?? 0, 0));
   }
 
   protected salvarNome(): void {
@@ -79,10 +88,5 @@ export class MinhasBuildsComponent {
   protected remover(id: string): void {
     void this.b.remover(id);
     this.removendo.set(null);
-  }
-
-  /** Sempre "nome em português (nome em inglês)"; sem tradução oficial, só o nome em inglês. */
-  protected nomeDaGema(g: GemaExplicada): string {
-    return g.nomePt && this.i18n.lang() === 'pt-BR' ? `${g.nomePt} (${g.nomeIngles})` : g.nomeIngles;
   }
 }

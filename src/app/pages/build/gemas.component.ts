@@ -63,27 +63,3 @@ export class LinkDeGemasComponent {
     return suas ? suas.has(g.nomeIngles.trim().toLowerCase()) : null;
   }
 }
-
-/** Gemas da etapa: cada skill da build numa linha com os suportes ao lado, a principal primeiro. */
-@Component({
-  selector: 'app-build-gemas',
-  imports: [TPipe, LinkDeGemasComponent],
-  changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `
-    @if (grupos().length === 0) {
-      <section class="card painel"><p class="nota">{{ 'build.gems.empty' | t }}</p></section>
-    } @else {
-      <section class="card lista-de-links">
-        @for (g of grupos(); track $index) {
-          <app-link-de-gemas [grupo]="g" [suas]="suas()" />
-        }
-      </section>
-      <p class="nota">{{ 'build.gems.hover' | t }}</p>
-    }
-  `,
-  styleUrls: ['./telas.scss', './gemas.component.scss'],
-})
-export class GemasComponent {
-  readonly grupos = input.required<Grupo[]>();
-  readonly suas = input<Set<string> | null>(null);
-}

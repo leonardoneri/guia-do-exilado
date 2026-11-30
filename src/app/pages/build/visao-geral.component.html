@@ -1,14 +1,26 @@
 <div class="visao">
   <div class="leitura">
+    @if (comoJogar().length) {
+      <section class="bloco">
+        <h3 class="bloco-titulo">{{ 'build.ov.howToPlay' | t }}</h3>
+        <dl class="como-jogar">
+          @for (l of comoJogar(); track l.rotulo) {
+            <dt>{{ l.rotulo | t }}</dt>
+            <dd>{{ l.texto }}</dd>
+          }
+        </dl>
+      </section>
+    }
+
     @if (conjunto().gemas.grupos.length) {
       <section class="bloco">
         <h3 class="bloco-titulo">{{ 'build.ov.skills' | t }}</h3>
         <div class="links-da-etapa">
           @for (g of conjunto().gemas.grupos; track $index) {
-            <app-link-de-gemas [grupo]="g" [suas]="suas()" [compacto]="true" />
+            <app-link-de-gemas [grupo]="g" [suas]="suas()" />
           }
         </div>
-        <button class="link-btn" (click)="ir.emit('gemas')">{{ 'build.ov.seeGems' | t }} →</button>
+        <p class="nota">{{ 'build.gems.hover' | t }}</p>
       </section>
     }
 
@@ -84,10 +96,17 @@
         <ul class="falta-lista">
           @for (l of pr.linhas; track l.tela) {
             <li>
-              <button (click)="ir.emit(l.tela)">
-                <span>{{ l.chave | t }}</span>
-                <b [class.ok]="l.tem === l.total">{{ 'build.ov.ofTotal' | t: { tem: l.tem, total: l.total } }}</b>
-              </button>
+              @if (l.tela === 'passivas') {
+                <button (click)="ir.emit('passivas')">
+                  <span>{{ l.chave | t }}</span>
+                  <b [class.ok]="l.tem === l.total">{{ 'build.ov.ofTotal' | t: { tem: l.tem, total: l.total } }}</b>
+                </button>
+              } @else {
+                <span class="linha">
+                  <span>{{ l.chave | t }}</span>
+                  <b [class.ok]="l.tem === l.total">{{ 'build.ov.ofTotal' | t: { tem: l.tem, total: l.total } }}</b>
+                </span>
+              }
             </li>
           }
         </ul>
