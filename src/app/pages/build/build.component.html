@@ -45,7 +45,6 @@
           <div class="hero-topo">
             <span class="hero-gema"><app-icone-gema [nome]="c.gemas.principal?.nomeIngles ?? s.resumo.skillPrincipal" [tamanho]="60" /></span>
             <div class="hero-txt">
-              <span class="eyebrow">{{ 'build.hero.following' | t }}</span>
               <h2>{{ s.nome }}</h2>
               <p>
                 {{ s.resumo.ascendencia ?? s.resumo.classe }}
@@ -59,7 +58,7 @@
           <div class="controles">
             @if (etapas().length > 1) {
               <label class="etapa-campo">
-                <span class="eyebrow">{{ 'build.stage.title' | t }}</span>
+                <span class="etapa-rotulo">{{ 'build.stage.title' | t }}</span>
                 <select (change)="escolherPorIndice(+$any($event.target).value)">
                   @for (x of etapas(); track x.indice) {
                     <option [value]="x.indice" [selected]="x.on">
@@ -68,16 +67,12 @@
                   }
                 </select>
               </label>
-              <p class="etapa-nota">
-                @if (b.etapa()?.manual) {
+              @if (b.etapa()?.manual) {
+                <p class="etapa-nota">
                   {{ 'build.stage.fixed' | t }}
                   <button class="link-btn" (click)="b.escolherEtapa(null)">{{ 'build.stage.backToAct' | t }}</button>
-                } @else if (cartao().fase) {
-                  {{ 'build.stage.auto' | t: { fase: cartao().fase! } }}
-                } @else {
-                  {{ 'build.stage.autoLevel' | t }}
-                }
-              </p>
+                </p>
+              }
             }
             @if (b.personagem()) {
               <label class="switch falta">

@@ -21,8 +21,10 @@ type Grupo = GemasDoConjunto['grupos'][number];
     <div class="no skill" [class.falta]="tem(g.skill) === false">
       <span class="soquete grande"><app-icone-gema [nome]="g.skill.nomeIngles" [tamanho]="g.principal ? 46 : 38" /></span>
       <div class="txt">
-        <span class="papel">{{ (g.principal ? 'build.gems.main' : 'build.roleOne.' + g.skill.papel) | t }}</span>
-        <h4>{{ b.nomeDaGema(g.skill) }}</h4>
+        <h4>
+          {{ b.nomeDaGema(g.skill) }}
+          <small class="papel">{{ (g.principal ? 'build.gems.main' : 'build.roleOne.' + g.skill.papel) | t }}</small>
+        </h4>
         @if (g.skill.explicacao) {
           <p class="exp">
             @if (g.skill.descricaoOficial) {
@@ -32,7 +34,7 @@ type Grupo = GemasDoConjunto['grupos'][number];
           </p>
         }
         @if (g.skill.comoUsar) {
-          <p class="como-usar"><b>{{ 'build.open.howToUse' | t }}</b> {{ g.skill.comoUsar }}</p>
+          <p class="dica"><b>{{ 'build.open.howToUse' | t }}</b> {{ g.skill.comoUsar }}</p>
         }
       </div>
       @if (tem(g.skill) !== null) {

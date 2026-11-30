@@ -705,11 +705,11 @@ textarea,
   font-size: var(--fs-xs);
 }
 
-/* ===== Visão geral da build seguida: um guia (esquerda) e uma ficha (direita), seções por fios ===== */
+/* ===== Visão geral: leitura à esquerda, perfil da etapa à direita (sem cartões dentro de cartões) ===== */
 .visao {
   display: grid;
-  grid-template-columns: minmax(0, 1.6fr) minmax(17rem, 1fr);
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) 19rem;
+  gap: 40px;
   align-items: start;
 }
 @media (max-width: 1100px) {
@@ -717,126 +717,347 @@ textarea,
     grid-template-columns: minmax(0, 1fr);
   }
 }
-.guia,
-.ficha-lado {
-  padding: 4px 28px;
+.leitura {
+  min-width: 0;
 }
-.secao {
-  padding: 22px 0;
-  & + .secao {
+.bloco {
+  padding: 4px 0 30px;
+  & + .bloco {
+    padding-top: 28px;
     border-top: 1px solid var(--line);
   }
   > .link-btn {
+    margin-top: 16px;
+  }
+  > .nota {
     margin-top: 12px;
   }
-  .link {
-    padding: 4px 0 0;
-  }
 }
-.secao-titulo {
-  margin: 0 0 14px;
+.bloco-titulo {
+  margin: 0 0 18px;
   font-family: var(--font-title);
-  font-size: var(--fs-md);
+  font-size: var(--fs-lg);
   font-weight: 600;
-  letter-spacing: 0.06em;
   color: var(--title);
 }
-.papel-grupo {
-  display: block;
-  margin: 16px 0 6px;
-  &:first-of-type {
-    margin-top: 0;
+
+/* Como jogar: a skill principal em destaque e, abaixo, o link dela como os encaixes de um item */
+.lead {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.lead-soquete {
+  width: 64px;
+  height: 64px;
+  border-color: var(--copper);
+  box-shadow:
+    inset 0 1px 4px rgba(0, 0, 0, 0.7),
+    0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.lead-txt {
+  min-width: 0;
+  h4 {
+    margin: 4px 0 8px;
+    font-family: var(--font-title);
+    font-size: var(--fs-xl);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--copper-2);
+    text-wrap: balance;
   }
 }
-.skills-curtas {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
-  gap: 4px 28px;
+.dica {
+  margin: 12px 0 0;
+  max-width: 68ch;
+  color: var(--text-2);
+  line-height: 1.55;
+  b {
+    color: var(--copper-2);
+    font-weight: 600;
+  }
+}
+
+.corrente {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 0;
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 18px 20px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: radial-gradient(ellipse at 20% 0%, rgba(194, 122, 67, 0.06), transparent 60%), #0f0d0b;
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 7.5rem;
+    text-align: center;
+    cursor: help;
+    /* O fio entre um encaixe e o próximo, na altura do centro do encaixe */
+    & + li::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      right: calc(50% + 20px);
+      width: calc(100% - 40px);
+      height: 2px;
+      background: var(--copper-dim);
+    }
+  }
+  .soquete {
+    width: 42px;
+    height: 42px;
+  }
+  .elo-nome {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+    line-height: 1.25;
+  }
+  .elo-skill .soquete {
+    border-color: var(--copper);
+  }
+  .elo-skill .elo-nome {
+    color: var(--copper-2);
+  }
+  .elo-marca {
+    position: absolute;
+    top: -4px;
+    left: calc(50% + 12px);
+    z-index: 2;
+  }
+}
+
+/* Skills da build por função: rótulo à esquerda, fichas (ícone + nome) à direita */
+.papeis {
+  margin: 0;
+  dt {
+    margin: 0 0 8px;
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
+  dd {
+    margin: 0 0 18px;
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+}
+.fichas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   list-style: none;
   margin: 0;
   padding: 0;
   li {
-    display: grid;
-    grid-template-columns: 40px minmax(0, 1fr);
+    display: inline-flex;
     align-items: center;
-    gap: 12px;
-    padding: 5px 0;
+    gap: 10px;
+    padding: 4px 14px 4px 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.015);
+    color: var(--text);
+    font-size: var(--fs-sm);
+    cursor: help;
+    transition: border-color 0.15s;
+    &:hover {
+      border-color: var(--copper-dim);
+    }
   }
   .soquete {
-    width: 40px;
-    height: 40px;
+    width: 34px;
+    height: 34px;
   }
-  .txt {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    min-width: 0;
-  }
-}
-.unicos {
-  margin-top: 12px;
-}
-.def-linha {
-  margin: 0 0 8px;
-  color: var(--text-2);
-  line-height: 1.5;
-  b {
-    color: var(--title);
-    font-weight: 600;
-  }
-}
-.numeros-nota {
-  margin-top: 12px;
-  font-size: var(--fs-xs);
 }
 
-.barras {
+.unicos-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px 28px;
   list-style: none;
-  margin: 12px 0 0;
+  margin: 0;
   padding: 0;
-  li + li {
-    margin-top: 4px;
+  li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  b {
+    display: block;
+    font-weight: 600;
+    color: #f08a3e;
+  }
+  small {
+    color: var(--muted);
+    font-size: var(--fs-xs);
   }
 }
-.barra-btn {
+
+/* Comparando: o que falta fica apagado */
+.corrente li.vazio,
+.fichas li.vazio,
+.soquete.vazio {
+  app-icone-gema {
+    opacity: 0.4;
+    filter: grayscale(0.7);
+  }
+}
+.corrente li.vazio .soquete,
+.fichas li.vazio .soquete,
+.soquete.vazio {
+  border-style: dashed;
+  border-color: rgba(236, 106, 90, 0.7);
+}
+
+/* Perfil da etapa: uma coluna estreita, itens separados por fios */
+.perfil {
+  position: sticky;
+  top: 0;
+  padding: 4px 0 0 28px;
+  border-left: 1px solid var(--line);
+}
+@media (max-width: 1100px) {
+  .perfil {
+    position: static;
+    padding: 28px 0 0;
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+}
+.perfil-item {
+  padding: 16px 0;
+  & + .perfil-item {
+    border-top: 1px solid var(--line);
+  }
+  &:first-of-type {
+    padding-top: 0;
+  }
+  h4 {
+    margin: 0 0 10px;
+    font-family: var(--font-title);
+    font-size: var(--fs-md);
+    font-weight: 600;
+    color: var(--title);
+  }
+  > .link-btn {
+    margin-top: 10px;
+  }
+}
+.perfil-nota {
+  margin: 6px 0 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+  &.pequena {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: var(--fs-xs);
+  }
+}
+
+.barra-tipos {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  i {
+    min-width: 4px;
+  }
+}
+.t-fisico {
+  background: #c9b89e;
+}
+.t-fogo {
+  background: var(--el-fogo);
+}
+.t-frio {
+  background: var(--el-frio);
+}
+.t-raio {
+  background: var(--el-raio);
+}
+.t-caos {
+  background: var(--el-caos);
+}
+.legenda-tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  list-style: none;
+  margin: 10px 0 4px;
+  padding: 0;
+  color: var(--text-2);
+  font-size: var(--fs-sm);
+  li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  b {
+    color: var(--muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  .ponto {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+}
+
+.atributos {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 6px 10px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 8px;
-  background: none;
-  color: var(--text-2);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  &:hover {
-    border-color: var(--line-2);
-    background: rgba(255, 255, 255, 0.02);
-  }
-  .conta-txt {
-    color: var(--warn);
+  gap: 7px 12px;
+  margin: 0;
+  dt {
+    color: var(--muted);
     font-size: var(--fs-sm);
+  }
+  dd {
+    margin: 0;
+    color: var(--text);
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .res {
+    display: flex;
+    gap: 10px;
+  }
+}
+
+.falta-lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  button {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    padding: 6px 0;
+    border: none;
+    background: none;
+    color: var(--text-2);
+    font: inherit;
+    font-size: var(--fs-sm);
+    cursor: pointer;
+    &:hover span {
+      color: var(--copper-2);
+    }
+  }
+  b {
+    color: var(--warn);
+    font-weight: 600;
     font-variant-numeric: tabular-nums;
     &.ok {
       color: var(--ok);
-    }
-  }
-  .barra {
-    grid-column: 1 / -1;
-    height: 5px;
-    border-radius: 999px;
-    background: #1f1a15;
-    overflow: hidden;
-    i {
-      display: block;
-      height: 100%;
-      border-radius: 999px;
-      background: linear-gradient(90deg, var(--copper-dim), var(--copper-2));
-      &.ok {
-        background: var(--ok);
-      }
     }
   }
 }
@@ -869,7 +1090,7 @@ app-link-de-gemas {
       color: var(--copper-2);
     }
     .exp,
-    .como-usar {
+    .dica {
       max-width: 72ch;
     }
   }
@@ -964,18 +1185,20 @@ app-link-de-gemas {
   .exp {
     margin-top: 8px;
   }
-  .como-usar {
+  .dica {
     margin-top: 10px;
   }
 }
 .no.skill {
   margin-bottom: 6px;
 }
+/* Função da skill, ao lado do nome (sem rótulo em cima do título) */
 .papel {
-  font-family: var(--font-title);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+  margin-left: 8px;
+  font-family: var(--font-body);
+  font-size: var(--fs-sm);
+  font-weight: 400;
+  letter-spacing: 0;
   color: var(--muted);
 }
 .sup-nome {
@@ -1054,7 +1277,7 @@ app-link-de-gemas {
   margin: 0 0 16px;
   padding: 12px 16px;
   border: 1px solid var(--line-2);
-  border-left: 3px solid var(--copper);
+
   border-radius: 8px;
   background: rgba(194, 122, 67, 0.05);
   color: var(--text-2);
@@ -1070,19 +1293,6 @@ app-link-de-gemas {
   max-width: 68ch;
   em {
     color: var(--muted);
-  }
-}
-.link .como-usar {
-  padding: 10px 14px;
-  border-left: 2px solid var(--copper);
-  border-radius: 0 8px 8px 0;
-  background: rgba(194, 122, 67, 0.06);
-  color: var(--text-2);
-  line-height: 1.5;
-  max-width: 68ch;
-  b {
-    color: var(--copper-2);
-    font-weight: 600;
   }
 }
 .sup-exp {

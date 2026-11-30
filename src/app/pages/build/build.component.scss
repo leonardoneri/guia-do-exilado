@@ -137,7 +137,7 @@
   margin: 0 0 16px;
   padding: 12px 16px;
   border: 1px solid rgba(240, 160, 75, 0.35);
-  border-left: 3px solid var(--warn);
+
   border-radius: 8px;
   background: rgba(240, 160, 75, 0.06);
   color: var(--text-2);
@@ -220,7 +220,7 @@
 .controles {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   gap: 10px 22px;
   margin-top: 18px;
   padding-top: 16px;
@@ -228,18 +228,22 @@
 }
 .etapa-campo {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
+  align-items: center;
+  gap: 12px;
+  .etapa-rotulo {
+    color: var(--text-2);
+    font-size: var(--fs-sm);
+  }
   select {
-    min-width: 20rem;
+    min-width: 17rem;
     max-width: 100%;
     color: var(--title);
     font-size: var(--fs-md);
   }
 }
 .etapa-nota {
-  flex: 1 1 14rem;
-  margin: 0 0 9px;
+  flex: 1 1 9rem;
+  margin: 0;
   color: var(--muted);
   font-size: var(--fs-sm);
   line-height: 1.4;
@@ -248,7 +252,7 @@
   }
 }
 .falta {
-  margin: 0 0 8px auto;
+  margin: 0 0 0 auto;
   font-size: var(--fs-sm);
 }
 
