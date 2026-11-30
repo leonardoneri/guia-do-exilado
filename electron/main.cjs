@@ -1885,8 +1885,9 @@ app.whenReady().then(() => {
 
   // Atualizador: confere a última Release do GitHub ao abrir e a cada 6 horas.
   updater = new Updater((st) => send(mainWin, 'update:status', st), dlog);
+  // Fork pessoal: o atualizador baixa a versão oficial (sem a aba Build), então só confere se o jogador ligar.
   const autoCheck = () => {
-    if (config?.updates?.autoCheck !== false) void updater.check();
+    if (config?.updates?.autoCheck === true) void updater.check();
   };
   setTimeout(autoCheck, 8000);
   updateTimer = setInterval(autoCheck, 6 * 60 * 60 * 1000);
