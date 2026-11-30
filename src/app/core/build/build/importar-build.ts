@@ -31,6 +31,8 @@ export type ConjuntoDaBuild = NumerosDoConjunto & {
   dano: string[]
   defesa: TipoDeDefesa
   gemas: GemasDoConjunto
+  // Título do conjunto de onde vieram os itens, quando o autor deixou os itens deste vazios no PoB.
+  itensDe: string | null
 }
 
 export type ResultadoImportacao =
@@ -153,13 +155,16 @@ async function resumirBuild(
 
   return {
     ok: true,
-    conjuntos: calculo.conjuntos.map((c) => ({
-      ...c,
-      fase: deduzirFase(c.titulo),
-      dano: descreverDano(c),
-      defesa: tipoDeDefesa(c),
-      gemas: explicarGemas(c, explicacoes),
-    })),
+    conjuntos: herdarItens(
+      calculo.conjuntos.map((c) => ({
+        ...c,
+        fase: deduzirFase(c.titulo),
+        dano: descreverDano(c),
+        defesa: tipoDeDefesa(c),
+        gemas: explicarGemas(c, explicacoes),
+        itensDe: null,
+      })),
+    ),
     resumo: {
       classe: build.className,
       ascendencia: build.ascendClassName && build.ascendClassName !== 'None' ? build.ascendClassName : null,
@@ -168,4 +173,16 @@ async function resumirBuild(
       notas: lerNotas(raiz.Notes),
     },
   }
+}
+
+// Conjunto sem itens (o autor não montou os itens daquela etapa no PoB): usa os da etapa anterior que tem itens.
+export function herdarItens(conjuntos: ConjuntoDaBuild[]): ConjuntoDaBuild[] {
+  let anterior: ConjuntoDaBuild | null = null
+  return conjuntos.map((c) => {
+    if (c.itens.length > 0) {
+      anterior = c
+      return c
+    }
+    return anterior ? { ...c, itens: anterior.itens, itensDe: anterior.titulo } : c
+  })
 }

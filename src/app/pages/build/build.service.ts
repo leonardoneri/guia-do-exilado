@@ -195,11 +195,6 @@ export class BuildService {
     return pt && pt !== ingles ? pt : null;
   }
 
-  /** Só o nome no idioma do app (para frases). */
-  nomeCurtoDaGema(g: GemaExplicada): string {
-    return g.nomePt && this.i18n.lang() === 'pt-BR' ? g.nomePt : g.nomeIngles;
-  }
-
   /** O mod do item no idioma do app; sem tradução conhecida (ou ainda carregando), fica o texto em inglês. */
   mod(texto: string): string {
     if (this.i18n.lang() !== 'pt-BR') return texto;

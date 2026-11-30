@@ -1342,11 +1342,7 @@ export const PT_BR: Record<string, string> = {
   'settings.hudBuildTips.d': 'Ao subir de nível, mostra para onde ir na árvore; ao chegar numa fase nova, avisa que a build muda de etapa.',
   'build.gems.hover': 'Passe o mouse numa gema para ver o que ela faz e como usar.',
   'build.open.officialDesc': 'Descrição oficial do jogo (ainda sem explicação em português):',
-  'build.ov.howToPlay': 'Como jogar',
-  'build.play.main': 'Skill principal',
-  'build.play.use': 'Para funcionar bem',
-  'build.play.with': 'Junto com ela',
-  'build.play.defense': 'Para aguentar',
   'build.def.youOfMin': '{voce} de {meta}',
   'build.steps.more': 'E mais {n} na marcação do equipamento e das skills.',
+  'build.gear.inherited': "O autor não montou os itens desta etapa; estes são os de {etapa}.",
 };

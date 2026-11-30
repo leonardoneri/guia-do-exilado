@@ -104,6 +104,9 @@
   </section>
 
   @if (conjunto(); as c) {
+    @if (c.itensDe) {
+      <p class="nota itens-herdados">{{ 'build.gear.inherited' | t: { etapa: c.itensDe } }}</p>
+    }
     <app-build-equipamento class="aberta-equip" [equipamento]="equipamento()" [escolhido]="slot()" (escolher)="slot.set($event)" />
     <app-build-visao [conjunto]="c" [build]="a" />
   }

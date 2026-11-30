@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { deflateSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import type { CalculoDaBuild, MotorPob, NumerosDoConjunto } from '../motor-pob/motor-pob'
-import { importarBuild, type Internet } from './importar-build'
+import { herdarItens, importarBuild, type Internet } from './importar-build'
 import calculosGravados from './__fixtures__/calculos-gravados.json'
 
 // Gera um código PoB do mesmo jeito que o Path of Building: XML comprimido com zlib, em base64url.
@@ -103,6 +103,7 @@ describe('importar build', () => {
           dano: ['Dano de golpes: raio (100%)'],
           defesa: { reserva: 'vida', mitigacao: 'evasao' },
           gemas: { principal: null, suportes: [], outras: [], grupos: [] },
+          itensDe: null,
         },
       ],
     })
@@ -433,5 +434,21 @@ describe('importar build', () => {
 
       expect(gemas.principal).toMatchObject({ nomeIngles: 'Skill de item', nomePt: null, explicacao: null })
     })
+  })
+})
+
+describe('itens de etapas vazias', () => {
+  const c = (titulo: string, itens: string[]) => ({ titulo, itens: itens.map((nome) => ({ nome })), itensDe: null }) as never
+  it('etapa sem itens usa os da etapa anterior que tem itens', () => {
+    const r = herdarItens([c('Act 4', ['Arco']), c('Early', []), c('Mid', []), c('Late', ['Cajado'])])
+    expect(r.map((x) => [x.titulo, x.itens.map((i) => i.nome), x.itensDe])).toEqual([
+      ['Act 4', ['Arco'], null],
+      ['Early', ['Arco'], 'Act 4'],
+      ['Mid', ['Arco'], 'Act 4'],
+      ['Late', ['Cajado'], null],
+    ])
+  })
+  it('sem etapa anterior com itens, fica vazia', () => {
+    expect(herdarItens([c('Act 1', [])])[0].itens).toEqual([])
   })
 })

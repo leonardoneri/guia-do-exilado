@@ -1,17 +1,5 @@
 <div class="visao">
   <div class="leitura">
-    @if (comoJogar().length) {
-      <section class="bloco">
-        <h3 class="bloco-titulo">{{ 'build.ov.howToPlay' | t }}</h3>
-        <dl class="como-jogar">
-          @for (l of comoJogar(); track l.rotulo) {
-            <dt>{{ l.rotulo | t }}</dt>
-            <dd>{{ l.texto }}</dd>
-          }
-        </dl>
-      </section>
-    }
-
     @if (conjunto().gemas.grupos.length) {
       <section class="bloco">
         <h3 class="bloco-titulo">{{ 'build.ov.skills' | t }}</h3>

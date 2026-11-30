@@ -39,35 +39,6 @@ export class VisaoGeralComponent {
   protected formatar = (n: number) => this.numero().format(n);
 
   protected readonly resistencias = computed(() => resistenciasNaFase(this.conjunto().resistencias, this.conjunto().fase));
-  /**
-   * Como jogar, em poucas linhas: o que a skill principal faz, o cuidado para ela funcionar, as outras skills por
-   * função e como a build aguenta o dano. Só com o que o app sabe da etapa (nada inventado).
-   */
-  protected readonly comoJogar = computed(() => {
-    const c = this.conjunto();
-    const grupos = c.gemas.grupos;
-    const principal = grupos.find((g) => g.principal) ?? grupos[0];
-    const linhas: { rotulo: string; texto: string }[] = [];
-    if (principal) {
-      const nome = this.b.nomeCurtoDaGema(principal.skill);
-      linhas.push({ rotulo: 'build.play.main', texto: principal.skill.explicacao ? `${nome}: ${principal.skill.explicacao}` : nome });
-      if (principal.skill.comoUsar) linhas.push({ rotulo: 'build.play.use', texto: principal.skill.comoUsar });
-    }
-    const porPapel = new Map<string, string[]>();
-    for (const g of grupos) {
-      if (g === principal) continue;
-      const papel = this.i18n.t('build.roleOne.' + g.skill.papel).toLocaleLowerCase(this.i18n.lang());
-      porPapel.set(papel, [...(porPapel.get(papel) ?? []), this.b.nomeCurtoDaGema(g.skill)]);
-    }
-    if (porPapel.size) {
-      const texto = [...porPapel].map(([papel, nomes]) => `${nomes.join(', ')} (${papel})`).join('; ');
-      linhas.push({ rotulo: 'build.play.with', texto });
-    }
-    const defesa = [this.i18n.t('build.ov.poolExp.' + c.defesa.reserva), this.i18n.t('build.ov.mitExp.' + c.defesa.mitigacao)];
-    linhas.push({ rotulo: 'build.play.defense', texto: defesa.join(' ') });
-    return linhas;
-  });
-
   /** As notas que o autor escreveu no PoB (começam fechadas); builds salvas antes desta versão não têm. */
   protected readonly notas = computed(() => this.build().resumo.notas ?? []);
 

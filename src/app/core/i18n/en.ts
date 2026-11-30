@@ -1343,11 +1343,7 @@ export const EN: Record<string, string> = {
   'settings.hudBuildTips.d': 'On level up, shows where to go on the tree; on reaching a new phase, warns that the build changes stage.',
   'build.gems.hover': 'Hover a gem to see what it does and how to use it.',
   'build.open.officialDesc': 'Official game description:',
-  'build.ov.howToPlay': 'How to play',
-  'build.play.main': 'Main skill',
-  'build.play.use': 'To make it work',
-  'build.play.with': 'Alongside it',
-  'build.play.defense': 'To survive',
   'build.def.youOfMin': '{voce} of {meta}',
   'build.steps.more': 'And {n} more marked on the gear and skills.',
+  'build.gear.inherited': "The author didn't set items for this stage; these are from {etapa}.",
 };
