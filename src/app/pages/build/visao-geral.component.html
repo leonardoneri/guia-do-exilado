@@ -1,5 +1,29 @@
 <div class="visao">
   <div class="leitura">
+    @if (itens().length) {
+      <section class="bloco">
+        <h3 class="bloco-titulo">{{ 'build.ov.gear' | t }}</h3>
+        <div class="equip-visao">
+          <div class="boneco" [class.sem-frascos]="semFrascos()">
+            @for (x of itens(); track x.item.slot) {
+              <span class="lugar" [style.grid-area]="x.lugar">
+                <app-icone-item [item]="x.item" [preencher]="true" />
+              </span>
+            }
+          </div>
+          <ul class="itens-da-etapa">
+            @for (x of itens(); track x.item.slot) {
+              <li>
+                <small>{{ b.nomeDoSlot(x.item.slot) }}</small>
+                <b [class]="'r-' + x.raridade">{{ x.titulo }}</b>
+              </li>
+            }
+          </ul>
+        </div>
+        <button class="link-btn" (click)="ir.emit('equipamento')">{{ 'build.ov.seeGear' | t }} →</button>
+      </section>
+    }
+
     @if (conjunto().gemas.grupos.length) {
       <section class="bloco">
         <h3 class="bloco-titulo">{{ 'build.ov.skills' | t }}</h3>
@@ -9,24 +33,6 @@
           }
         </div>
         <button class="link-btn" (click)="ir.emit('gemas')">{{ 'build.ov.seeGems' | t }} →</button>
-      </section>
-    }
-
-    @if (itens().length) {
-      <section class="bloco">
-        <h3 class="bloco-titulo">{{ 'build.ov.gear' | t }}</h3>
-        <ul class="itens-da-etapa">
-          @for (x of itens(); track x.item.slot) {
-            <li>
-              <app-icone-item [item]="x.item" [tamanho]="56" />
-              <span class="item-txt">
-                <b [class]="'r-' + x.raridade">{{ x.titulo }}</b>
-                <small>{{ b.nomeDoSlot(x.item.slot) }}</small>
-              </span>
-            </li>
-          }
-        </ul>
-        <button class="link-btn" (click)="ir.emit('equipamento')">{{ 'build.ov.seeGear' | t }} →</button>
       </section>
     }
 

@@ -6,6 +6,7 @@ import { resistenciasNaFase } from '../../core/build/fases/fases';
 import type { TipoDeDano } from '../../core/build/motor-pob/motor-pob';
 import { I18n, TPipe } from '../../core/i18n/i18n';
 import { BuildService, contagemDasGemas, contagemDasPassivas, contagemDoEquipamento } from './build.service';
+import { LUGAR_NO_BONECO } from './equipamento.component';
 import { LinkDeGemasComponent } from './gemas.component';
 import { IconeDoItemComponent, raridade, tituloDoItem } from './item-do-jogo.component';
 
@@ -38,13 +39,16 @@ export class VisaoGeralComponent {
   protected formatar = (n: number) => this.numero().format(n);
 
   protected readonly resistencias = computed(() => resistenciasNaFase(this.conjunto().resistencias, this.conjunto().fase));
-  /** Os itens da etapa na ordem do boneco do inventário (armas, armaduras, joias, frascos e talismãs). */
+  /** Os itens da etapa no boneco do inventário, na ordem em que ele é lido (armas, armaduras, joias, frascos). */
   protected readonly itens = computed(() =>
     this.conjunto()
-      .itens.filter((i) => ORDEM_DOS_SLOTS.includes(i.slot))
+      .itens.filter((i) => ORDEM_DOS_SLOTS.includes(i.slot) && LUGAR_NO_BONECO[i.slot])
       .sort((a, b) => ORDEM_DOS_SLOTS.indexOf(a.slot) - ORDEM_DOS_SLOTS.indexOf(b.slot))
-      .map((item) => ({ item, titulo: tituloDoItem(item), raridade: raridade(item) })),
+      .map((item) => ({ item, lugar: LUGAR_NO_BONECO[item.slot], titulo: tituloDoItem(item), raridade: raridade(item) })),
   );
+
+  /** Sem frascos nem talismãs, as duas fileiras de baixo do boneco ficariam vazias. */
+  protected readonly semFrascos = computed(() => !this.itens().some((x) => /^(Flask|Charm)/.test(x.item.slot)));
 
   /** As notas que o autor escreveu no PoB (começam fechadas); builds salvas antes desta versão não têm. */
   protected readonly notas = computed(() => this.build().resumo.notas ?? []);
