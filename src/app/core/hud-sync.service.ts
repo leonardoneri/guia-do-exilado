@@ -10,6 +10,7 @@ import { TimerService } from './timer.service';
 import { ToolsService } from './tools.service';
 import { RewardsService } from './rewards.service';
 import type { HudSnapshot } from './models';
+import { AvisoDaBuildService } from '../pages/build/aviso-da-build.service';
 
 /**
  * A janela principal é a dona do estado; esta classe publica um "snapshot"
@@ -26,12 +27,14 @@ export class HudSyncService {
   private i18n = inject(I18n);
   private rewards = inject(RewardsService);
   private log = inject(LogWatcherService);
+  private avisoDaBuild = inject(AvisoDaBuildService);
   private injector = inject(Injector);
 
   private routeHandler: (() => void) | null = null;
 
   init(onOpenRoute: () => void): void {
     this.routeHandler = onOpenRoute;
+    this.avisoDaBuild.iniciar();
     effect(() => bridge.hud.sendState(this.snapshot()), { injector: this.injector });
     bridge.hud.onRequestState(() => bridge.hud.sendState(this.snapshot()));
     bridge.hud.onCommand((cmd) => {
@@ -53,6 +56,7 @@ export class HudSyncService {
     const focusInfo = focus ? this.rewards.optional(focus) : null;
     const town = !!step && (step.kind === 'town' || /town/i.test(step.area ?? '')) && !focus;
     const favs = cfg.regex.saved.filter((x) => x.fav && x.variants.length).length;
+    const aviso = cfg.hud.showBuildTips ? this.avisoDaBuild.aviso() : null;
     return {
       actLabel: step ? this.i18n.actLabel(step.act) : '',
       areaName: focus && here ? this.data.areaName(here) : step ? this.data.areaName(step.area) : this.i18n.t('hud.waiting'),
@@ -68,6 +72,7 @@ export class HudSyncService {
       destination: !focus && step?.target ? this.data.areaName(step.target) : '',
       optionalFocus: !!focus,
       vendorTip: town && favs ? { count: favs, key: cfg.hotkeys.regexMenu || '' } : undefined,
+      buildTip: aviso ? { kind: aviso.tipo, title: aviso.titulo, detail: aviso.detalhe } : undefined,
       progress: this.i18n.t('campaign.step', { n: this.guide.index() + 1, total: this.guide.steps().length }),
       hasPrev: this.guide.hasPrev(),
       hasNext: this.guide.hasNext(),

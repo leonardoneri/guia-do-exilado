@@ -17,7 +17,7 @@ export const DEFAULT_CONFIG: AppConfig = {
   log: { file: null, character: '' },
   guide: { leagueStart: true, showOptionals: true, autoAdvance: true },
   timer: { enabled: true, autoStart: true, pauseOnFocusLoss: true, pauseAfk: true, afkSeconds: 10, pauseInHideout: true },
-  hud: { enabled: true, locked: true, onlyWithGame: true, opacity: 0.94, showTimers: true, hideOutsideCampaign: true, scale: 1 },
+  hud: { enabled: true, locked: true, onlyWithGame: true, opacity: 0.94, showTimers: true, hideOutsideCampaign: true, showBuildTips: true, scale: 1 },
   hotkeys: { prev: '', next: '', pause: '', toggleHud: '', omnikey: 'Capslock', hideout: 'F5', macroMenu: 'F3', regexMenu: 'F6', priceCheck: 'Ctrl+D', priceLocked: 'Ctrl+Alt+D' },
   price: { enabled: true, league: '', statRange: 10, listing: 'securable', coreCurrency: 'exalted', showSeller: false },
   macros: {

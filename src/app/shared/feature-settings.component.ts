@@ -115,6 +115,13 @@ const PANEL_STYLES = `
         </div>
         <div class="set-ctrl"><input type="checkbox" class="toggle" [checked]="c().hud.showTimers" (change)="bool('hud', 'showTimers', $event)" /></div>
       </label>
+      <label class="set-row">
+        <div class="set-label">
+          <span class="t">{{ 'settings.hudBuildTips' | t }}</span>
+          <span class="d">{{ 'settings.hudBuildTips.d' | t }}</span>
+        </div>
+        <div class="set-ctrl"><input type="checkbox" class="toggle" [checked]="c().hud.showBuildTips" (change)="bool('hud', 'showBuildTips', $event)" /></div>
+      </label>
       <div class="set-row">
         <div class="set-label">
           <span class="t">{{ 'settings.hudOpacity' | t }}</span>

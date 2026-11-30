@@ -77,9 +77,9 @@ export class BuildService {
     return p?.tipo === 'pronto' ? p.personagem.conjunto : null;
   });
 
-  /** Mostrar, nas telas da build, o que você já tem e o que falta. Fica guardado neste computador. */
   /** A última aba aberta na tela Build, para voltar nela ao sair e entrar de novo (enquanto o app está aberto). */
   ultimaAba: string | null = null;
+  /** Mostrar, nas telas da build, o que você já tem e o que falta. Fica guardado neste computador. */
   readonly mostrarFalta = signal(lerPreferencia());
 
   private iniciado = false;
