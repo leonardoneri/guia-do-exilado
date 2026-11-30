@@ -119,7 +119,10 @@
           } @else {
             <h3>{{ 'build.follow.none' | t }}</h3>
             <p>{{ 'build.follow.howTo' | t }}</p>
-            <button class="btn primary small" (click)="irPara('builds')">{{ 'build.follow.goToBuilds' | t }}</button>
+            <div class="acoes-vazio">
+              <button class="btn primary small" (click)="irPara('builds')">{{ 'build.follow.goToBuilds' | t }}</button>
+              <button class="link-btn" (click)="irPara('ajuda')">{{ 'build.help.see' | t }}</button>
+            </div>
           }
         </section>
       }
@@ -130,6 +133,8 @@
       </div>
       @if (aba() === 'builds') {
         <app-build-minhas />
+      } @else if (aba() === 'ajuda') {
+        <app-build-como-usar (ir)="irPara($event)" />
       } @else {
         <app-build-fontes />
       }

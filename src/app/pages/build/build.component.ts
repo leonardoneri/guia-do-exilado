@@ -12,9 +12,10 @@ import { FontesComponent } from './fontes.component';
 import { MinhasBuildsComponent } from './minhas-builds.component';
 import { PassivasComponent } from './passivas.component';
 import { VisaoGeralComponent } from './visao-geral.component';
+import { ComoUsarComponent } from './como-usar.component';
 
-export type Aba = 'visao' | 'passivas' | 'builds' | 'fontes';
-const ABAS: Aba[] = ['visao', 'passivas', 'builds', 'fontes'];
+export type Aba = 'visao' | 'passivas' | 'builds' | 'fontes' | 'ajuda';
+const ABAS: Aba[] = ['visao', 'passivas', 'builds', 'fontes', 'ajuda'];
 /** As abas que mostram a build seguida (com o cabeçalho dela e a escolha da etapa). */
 const DA_BUILD: Aba[] = ['visao', 'passivas'];
 /** Gemas, Equipamento e Seu progresso viraram partes da Visão geral; endereços antigos (?tab=gemas) caem nela. */
@@ -25,6 +26,7 @@ const CHAVE: Record<Aba, string> = {
   passivas: 'passives',
   builds: 'builds',
   fontes: 'sources',
+  ajuda: 'help',
 };
 
 const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
@@ -44,6 +46,7 @@ const SEM_PASSIVAS = { pontos: 0, pontosDeAscendencia: 0, notaveis: [] };
     PassivasComponent,
     MinhasBuildsComponent,
     FontesComponent,
+    ComoUsarComponent,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './build.component.html',
@@ -68,6 +71,7 @@ export class BuildComponent {
       abas: [
         { id: 'builds', icon: 'library', title: 'build.tab.builds' },
         { id: 'fontes', icon: 'database', title: 'build.tab.sources' },
+        { id: 'ajuda', icon: 'info', title: 'build.tab.help' },
       ],
     },
   ];
