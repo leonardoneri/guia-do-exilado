@@ -1161,19 +1161,6 @@ textarea,
     color: var(--title);
   }
 }
-.atributos-errados {
-  list-style: none;
-  margin: 4px 0 0;
-  padding: 0;
-  li + li {
-    margin-top: 4px;
-  }
-  .link-btn {
-    color: var(--danger);
-    text-align: left;
-  }
-}
-
 /* Notas do autor: o texto do PoB, com as cores dele; começam fechadas */
 .notas summary {
   margin: 0;

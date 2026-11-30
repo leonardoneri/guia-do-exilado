@@ -15,7 +15,7 @@ const DESTINOS_NA_LISTA = 8;
 /**
  * Passivas: a árvore da build como no PoB e, embaixo, os notáveis e keystones. Comparando, a árvore pinta onde
  * você está e numera os próximos pontos na ordem sugerida; embaixo, os próximos pontos por destino e o que você
- * pegou fora da build (inclusive atributo escolhido diferente).
+ * pegou fora da build (atributo escolhido diferente só aparece em vermelho na árvore).
  */
 @Component({
   selector: 'app-build-passivas',
@@ -96,38 +96,22 @@ const DESTINOS_NA_LISTA = 8;
             }
           }
         </section>
-        <section class="card painel">
-          <h3 class="titulo">{{ 'build.tree.wrongTitle' | t }}</h3>
-          @if (foraTotal() === 0) {
-            <p class="nota">{{ 'build.tree.wrongNone' | t }}</p>
-          } @else {
-            @if (r.fora.length) {
-              <p class="nota">{{ 'build.tree.wrongExp' | t }}</p>
-              <ul class="passivas-lista fora">
-                @for (p of destaques(r.fora); track p.id) {
-                  <li>
-                    <button type="button" (click)="focar(p)"><span class="losango" [class.keystone]="p.tipo === 2"></span>{{ s.nome(p) }}</button>
-                  </li>
-                }
-              </ul>
-              @if (pequenas(r.fora); as n) {
-                <p class="nota">{{ 'build.tree.smallMore' | t: { n } }}</p>
+        @if (r.fora.length) {
+          <section class="card painel">
+            <h3 class="titulo">{{ 'build.tree.wrongTitle' | t }}</h3>
+            <p class="nota">{{ 'build.tree.wrongExp' | t }}</p>
+            <ul class="passivas-lista fora">
+              @for (p of destaques(r.fora); track p.id) {
+                <li>
+                  <button type="button" (click)="focar(p)"><span class="losango" [class.keystone]="p.tipo === 2"></span>{{ s.nome(p) }}</button>
+                </li>
               }
+            </ul>
+            @if (pequenas(r.fora); as n) {
+              <p class="nota">{{ 'build.tree.smallMore' | t: { n } }}</p>
             }
-            @if (diferentes().length) {
-              <p class="set-group">{{ 'build.tree.attrTitle' | t }}</p>
-              <ul class="atributos-errados">
-                @for (d of diferentes(); track d.id) {
-                  <li>
-                    <button type="button" class="link-btn" (click)="focarId(d.id)">
-                      {{ 'build.tree.attrDiff' | t: { seu: s.nomeEm(d.seu), build: s.nomeEm(d.daBuild) } }}
-                    </button>
-                  </li>
-                }
-              </ul>
-            }
-          }
-        </section>
+          </section>
+        }
       </div>
     } @else {
       <section class="card painel">
@@ -235,9 +219,6 @@ export class PassivasComponent {
 
   protected focar(p: Passiva) {
     this.foco.set({ id: p.id });
-  }
-  protected focarId(id: number) {
-    this.foco.set({ id });
   }
 
   protected readonly grupos = computed(() => {
