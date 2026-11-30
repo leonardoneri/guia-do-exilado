@@ -6,7 +6,7 @@ import { BuildService } from './build.service';
 import { ArteComponent, IconeDoItemComponent, MarcaComponent, raridade, tituloDoItem } from './item-do-jogo.component';
 
 /** Onde cada lugar fica no boneco do inventário (grid-area: linha / coluna / linha final / coluna final). */
-export const LUGAR_NO_BONECO: Record<string, string> = {
+const LUGAR_NO_BONECO: Record<string, string> = {
   'Weapon 1': '1 / 1 / 5 / 3',
   Helmet: '1 / 4 / 3 / 6',
   Amulet: '2 / 6 / 3 / 7',

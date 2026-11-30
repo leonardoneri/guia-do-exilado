@@ -217,3 +217,9 @@
     font-size: var(--fs-sm);
   }
 }
+
+/* Na Visão geral, o equipamento (o mesmo da aba Equipamento) vem em cima, na largura toda */
+.visao-equip {
+  display: block;
+  margin-bottom: 34px;
+}

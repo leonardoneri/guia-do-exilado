@@ -105,14 +105,12 @@ export class IconeDaGemaComponent {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './item-do-jogo.component.html',
   styleUrl: './item-do-jogo.component.scss',
-  host: { '[class]': "'r-' + tipo() + ' ' + lado()", '[class.preencher]': 'preencher()' },
+  host: { '[class]': "'r-' + tipo() + ' ' + lado()" },
 })
 export class IconeDoItemComponent {
   private b = inject(BuildService);
   readonly item = input.required<ItemEquipado>();
   readonly tamanho = input(64);
-  /** Ocupa o espaço todo do pai (os lugares do boneco do inventário têm tamanhos diferentes). */
-  readonly preencher = input(false);
 
   protected readonly tipo = computed(() => raridade(this.item()));
   protected readonly titulo = computed(() => tituloDoItem(this.item()));

@@ -1,21 +1,5 @@
 <div class="visao">
   <div class="leitura">
-    @if (itens().length) {
-      <section class="bloco">
-        <h3 class="bloco-titulo">{{ 'build.ov.gear' | t }}</h3>
-        <div class="equip-visao">
-          <div class="boneco" [class.sem-frascos]="semFrascos()">
-            @for (x of itens(); track x.item.slot) {
-              <span class="lugar" [style.grid-area]="x.lugar">
-                <app-icone-item [item]="x.item" [preencher]="true" />
-              </span>
-            }
-          </div>
-        </div>
-        <button class="link-btn" (click)="ir.emit('equipamento')">{{ 'build.ov.seeGear' | t }} →</button>
-      </section>
-    }
-
     @if (conjunto().gemas.grupos.length) {
       <section class="bloco">
         <h3 class="bloco-titulo">{{ 'build.ov.skills' | t }}</h3>

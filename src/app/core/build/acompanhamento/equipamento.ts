@@ -14,7 +14,7 @@ export type EspacoDoEquipamento = {
 }
 
 // Na ordem em que o boneco do inventário é lido: de cima para baixo, da esquerda para a direita.
-export const ORDEM_DOS_SLOTS = [
+const ORDEM_DOS_SLOTS = [
   'Weapon 1',
   'Helmet',
   'Weapon 2',

@@ -81,6 +81,7 @@
 
         @switch (aba()) {
           @case ('visao') {
+            <app-build-equipamento class="visao-equip" [equipamento]="equipamento()" [comparar]="comparar()" [escolhido]="slot()" (escolher)="slot.set($event)" />
             <app-build-visao [conjunto]="c" [build]="s" [suas]="suasGemas()" (ir)="irPara($event)" />
           }
           @case ('gemas') {

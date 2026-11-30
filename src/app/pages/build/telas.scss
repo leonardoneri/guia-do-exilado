@@ -1242,19 +1242,6 @@ textarea,
 .links-da-etapa app-link-de-gemas + app-link-de-gemas {
   border-top: 1px solid var(--line);
 }
-/* Itens da etapa: o boneco do inventário, como na aba Equipamento (o nome fica no cartão do item) */
-.equip-visao .boneco {
-  --cel: 2.4rem;
-  &.sem-frascos {
-    grid-template-rows: repeat(6, var(--cel));
-  }
-}
-.lugar {
-  display: block;
-  min-width: 0;
-  min-height: 0;
-}
-
 /* Nome em português ao lado do inglês, no título do item */
 .nome-pt {
   font-family: var(--font-body);

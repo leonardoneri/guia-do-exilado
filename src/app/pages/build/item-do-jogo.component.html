@@ -1,4 +1,4 @@
-<button type="button" class="icone" [style.width.px]="preencher() ? null : tamanho()" [style.height.px]="preencher() ? null : tamanho()" (mouseenter)="posicionar($event)" (focus)="posicionar($event)">
+<button type="button" class="icone" [style.width.px]="tamanho()" [style.height.px]="tamanho()" (mouseenter)="posicionar($event)" (focus)="posicionar($event)">
   <app-arte [src]="arte()" [nome]="item().nome" />
   <span class="sr-only">{{ titulo() }}</span>
 </button>
