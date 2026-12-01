@@ -47,7 +47,7 @@ function valorDoMod(linha: string): string {
   imports: [TPipe, ArteComponent, IconeDoItemComponent, MarcaComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './equipamento.component.html',
-  styleUrl: './telas.scss',
+  styleUrls: ['./comum.scss', './equipamento.component.scss'],
 })
 export class EquipamentoComponent {
   protected b = inject(BuildService);

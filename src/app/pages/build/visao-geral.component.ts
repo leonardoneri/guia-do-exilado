@@ -24,7 +24,7 @@ const PASSOS_VISIVEIS = 4;
   imports: [TPipe, LinkDeGemasComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './visao-geral.component.html',
-  styleUrl: './telas.scss',
+  styleUrls: ['./comum.scss', './visao-geral.component.scss'],
 })
 export class VisaoGeralComponent {
   protected b = inject(BuildService);

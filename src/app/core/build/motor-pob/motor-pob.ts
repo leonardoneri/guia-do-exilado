@@ -105,6 +105,18 @@ export function iniciarMotorPob(opcoes: { pastaPob: string; trabalhador: string;
           pronto = null
         }
       })
+      // Processo que não abriu ou mensagem para um processo que acabou de morrer: sem este aviso, o Node derrubaria
+      // o app inteiro. Os pendentes falham pelo 'exit'; se nem abriu, falham aqui.
+      filho.on('error', (erro) => {
+        rejeitar(new Error(`Falha ao iniciar o motor PoB: ${erro.message}`))
+        if (filho.exitCode === null && filho.pid === undefined) {
+          falharPendentes(erro.message)
+          if (processo === filho) {
+            processo = null
+            pronto = null
+          }
+        }
+      })
     })
   }
 
@@ -112,7 +124,9 @@ export function iniciarMotorPob(opcoes: { pastaPob: string; trabalhador: string;
     pronto ??= abrir()
     await pronto
     const id = proximoId++
-    const filho = processo!
+    const filho = processo
+    // O processo pode ter morrido logo depois de ficar pronto; o próximo cálculo abre outro.
+    if (!filho) throw new Error('Falha no motor PoB: o processo terminou antes do cálculo')
     return new Promise((resolver, rejeitar) => {
       // Um cálculo que passa do tempo limite derruba o processo; o evento 'exit' rejeita os pendentes.
       const relogio = setTimeout(() => filho.kill(), tempoLimiteMs)

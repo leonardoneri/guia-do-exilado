@@ -82,7 +82,7 @@ export type AtributoDiferente = { id: number; daBuild: string; seu: string };
       }
     </div>
   `,
-  styleUrl: './telas.scss',
+  styleUrls: ['./comum.scss', './arvore.component.scss'],
 })
 export class ArvoreComponent {
   protected s = inject(ArvoreService);

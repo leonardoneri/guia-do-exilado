@@ -80,7 +80,12 @@ function lerSkillPrincipal(raiz: any): string | null {
 function lerCodigoPob(codigo: string): { xml: string; documento: any } | null {
   const xml = decodificarCodigoPob(codigo)
   if (xml === null) return null
-  const documento = parser.parse(xml)
+  let documento: any
+  try {
+    documento = parser.parse(xml)
+  } catch {
+    return null
+  }
   return documento?.PathOfBuilding2 || documento?.PathOfBuilding ? { xml, documento } : null
 }
 

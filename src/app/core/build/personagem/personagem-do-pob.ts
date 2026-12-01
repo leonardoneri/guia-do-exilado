@@ -26,11 +26,16 @@ function arquivosXml(pasta: string): string[] {
 
 export function listarBuildsDoPob(pasta: string): ArquivoDoPob[] {
   return arquivosXml(pasta)
-    .map((caminho) => ({
-      caminho,
-      nome: relative(pasta, caminho).replace(/\\/g, '/').replace(/\.xml$/i, ''),
-      modificadoEm: statSync(caminho).mtime.toISOString(),
-    }))
+    .flatMap((caminho) => {
+      let modificadoEm: string
+      try {
+        modificadoEm = statSync(caminho).mtime.toISOString()
+      } catch {
+        // O PoB apagou ou trocou o arquivo enquanto a pasta era lida: entra na próxima consulta.
+        return []
+      }
+      return [{ caminho, nome: relative(pasta, caminho).replace(/\\/g, '/').replace(/\.xml$/i, ''), modificadoEm }]
+    })
     .sort((a, b) => b.modificadoEm.localeCompare(a.modificadoEm))
 }
 

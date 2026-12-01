@@ -2137,10 +2137,10 @@ app.whenReady().then(() => {
         ipcMain,
         dialog,
         net,
-        shell,
         raiz: path.join(__dirname, '..'),
         clientTxtDoApp: () => watcher?.file || null,
         enviar: (canal, dados) => send(mainWin, canal, dados),
+        tr,
       });
     } catch (err) {
       dlog('build:falha-ao-iniciar', { erro: String(err?.message || err) });

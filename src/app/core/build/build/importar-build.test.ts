@@ -171,6 +171,7 @@ describe('importar build', () => {
     ['texto vazio', '   '],
     ['base64 que não é zlib', 'aGVsbG8gd29ybGQ'],
     ['XML que não é de build', codigoPob('<Receita><Bolo/></Receita>')],
+    ['XML quebrado', codigoPob('<PathOfBuilding2 <<')],
   ])('recusa %s como código inválido', async (_caso, entrada) => {
     expect(await importarBuild(entrada, { motor: motorQueResponde(calculoQualquer), internet: semInternet })).toEqual({ ok: false, erro: { tipo: 'codigo-invalido' } })
   })

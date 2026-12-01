@@ -117,3 +117,11 @@ describe('motor PoB sem os arquivos do PoB', () => {
     motor.encerrar()
   }, 30_000)
 })
+
+describe('motor PoB que não abre', () => {
+  it('sem o arquivo do trabalhador, o cálculo falha com erro em vez de esperar para sempre', async () => {
+    const motor = iniciarMotorPob({ pastaPob, trabalhador: join(raiz, 'nao-existe', 'trabalhador.cjs') })
+    await expect(motor.calcular('<PathOfBuilding2/>')).rejects.toThrow(/motor PoB/)
+    motor.encerrar()
+  }, 20_000)
+})

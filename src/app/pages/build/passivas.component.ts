@@ -136,7 +136,7 @@ const DESTINOS_NA_LISTA = 8;
       </section>
     }
   `,
-  styleUrl: './telas.scss',
+  styleUrls: ['./comum.scss', './passivas.component.scss'],
 })
 export class PassivasComponent {
   protected s = inject(ArvoreService);

@@ -52,7 +52,7 @@ import { BuildService } from './build.service';
     }
     <p class="nota creditos">{{ 'build.src.credits' | t: { v: b.versaoDoPob() ? 'v' + b.versaoDoPob() : ('build.src.noPob' | t) } }}</p>
   `,
-  styleUrl: './telas.scss',
+  styleUrls: ['./comum.scss', './fontes.component.scss'],
 })
 export class FontesComponent {
   protected b = inject(BuildService);

@@ -18,7 +18,7 @@ import { VisaoGeralComponent } from './visao-geral.component';
   imports: [TPipe, FormsModule, EquipamentoComponent, VisaoGeralComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './minhas-builds.component.html',
-  styleUrl: './telas.scss',
+  styleUrls: ['./comum.scss', './minhas-builds.component.scss'],
 })
 export class MinhasBuildsComponent {
   protected b = inject(BuildService);

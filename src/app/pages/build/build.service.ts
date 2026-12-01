@@ -138,6 +138,10 @@ export class BuildService {
       if (r.ok) this.aberta.set(r.build);
       else this.erro.set(r.erro);
       return r.ok;
+    } catch (e) {
+      // O processo principal não respondeu (erro inesperado): avisa em vez de parar sem mensagem.
+      this.erro.set({ tipo: 'falha-do-motor', detalhe: String(e) });
+      return false;
     } finally {
       await this.recarregarLista();
       this.ocupado.set(null);
@@ -187,7 +191,6 @@ export class BuildService {
     return slot;
   }
 
-  /** Sempre "nome em português (nome em inglês)"; sem tradução oficial, só o nome em inglês. */
   /** Nome em português de uma base ou de um único (poe2db), para mostrar ao lado do inglês; null sem tradução. */
   nomeDoItemPt(ingles: string | null | undefined, tipo: 'bases' | 'uniques'): string | null {
     if (!ingles || this.i18n.lang() !== 'pt-BR') return null;

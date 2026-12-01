@@ -1,7 +1,7 @@
 import { faseDoNivel } from '../src/app/core/build/acompanhamento/avaliacao'
 import { etapaDaReferencia, guiaDoAcompanhamento, type GuiaDoAcompanhamento } from '../src/app/core/build/acompanhamento/comparacao'
 import type { EstadoDaReferencia, EstadoDoAcompanhamento, EstadoDoPersonagem } from '../src/app/core/build/acompanhamento/estado'
-import type { BuildAberta, BuildsSalvas } from '../src/app/core/build/build/builds-salvas'
+import type { BuildAberta, BuildsSalvas, ResultadoBuildSalva } from '../src/app/core/build/build/builds-salvas'
 import type { abrirConfiguracoes } from './configuracoes'
 import { situacaoInicial } from '../src/app/core/build/jogo/log-do-jogo'
 import type { MotorPob } from '../src/app/core/build/motor-pob/motor-pob'
@@ -95,6 +95,15 @@ export function iniciarAcompanhamento({ configuracoes, clientTxtDoApp, motor, bu
   }
 
   function olharPastaDoPob() {
+    try {
+      olharPastaDoPobAgora()
+    } catch (erro) {
+      // Roda de tempos em tempos: um erro aqui não pode derrubar o app.
+      console.warn('[build] pasta do PoB:', erro)
+    }
+  }
+
+  function olharPastaDoPobAgora() {
     const novos = listarBuildsDoPob(pastaDoPob())
     const mudouALista = JSON.stringify(novos) !== JSON.stringify(arquivosDoPob)
     arquivosDoPob = novos
@@ -121,7 +130,9 @@ export function iniciarAcompanhamento({ configuracoes, clientTxtDoApp, motor, bu
     }
     referencia = { tipo: 'calculando', id }
     avisar()
-    const aberta = await builds.abrir(id)
+    const aberta = await builds.abrir(id).catch(
+      (erro): ResultadoBuildSalva => ({ ok: false, erro: { tipo: 'falha-do-motor', detalhe: String(erro) } }),
+    )
     if (configuracoes.ler().buildDeReferencia !== id) return
     referencia = aberta.ok ? { tipo: 'pronta', build: aberta.build } : { tipo: 'erro', id, erro: aberta.erro }
     avisar()
@@ -174,6 +185,12 @@ export function iniciarAcompanhamento({ configuracoes, clientTxtDoApp, motor, bu
       avisar()
     },
     buildRemovida(id: string) {
+      // A etapa escolhida para a build removida não serve mais.
+      const etapas = configuracoes.ler().etapas ?? {}
+      if (id in etapas) {
+        const { [id]: _removida, ...resto } = etapas
+        configuracoes.mudar({ etapas: resto })
+      }
       if (ehAReferencia(id)) this.seguirBuild(null)
     },
     // O Guia do Exilado achou (ou trocou) o Client.txt.

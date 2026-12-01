@@ -3,7 +3,7 @@
 // (scripts/build-electron-src.mjs), carregado pelo main.cjs.
 import { existsSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import type { App, Dialog, IpcMain, Net, Shell } from 'electron'
+import type { App, Dialog, IpcMain, Net } from 'electron'
 import { abrirBuildsSalvas, type Armazenamento, type ResultadoBuildSalva } from '../src/app/core/build/build/builds-salvas'
 import type { Internet } from '../src/app/core/build/build/importar-build'
 import { iniciarMotorPob } from '../src/app/core/build/motor-pob/motor-pob'
@@ -27,14 +27,15 @@ type Dependencias = {
   ipcMain: IpcMain
   dialog: Dialog
   net: Net
-  shell: Shell
   // Pasta raiz do app (onde ficam electron/ e vendor/).
   raiz: string
   clientTxtDoApp: () => string | null
   enviar: (canal: string, dados: unknown) => void
+  // Texto no idioma do app: tr('português', 'English') (electron/lang.cjs).
+  tr: (pt: string, en: string) => string
 }
 
-export function iniciarBuild({ app, ipcMain, dialog, net, raiz, clientTxtDoApp, enviar }: Dependencias) {
+export function iniciarBuild({ app, ipcMain, dialog, net, raiz, clientTxtDoApp, enviar, tr }: Dependencias) {
   const pastaMotor = foraDoAsar(join(raiz, 'vendor', 'motor-pob'))
   const motor = iniciarMotorPob({
     pastaPob: join(pastaMotor, 'pob'),
@@ -108,7 +109,7 @@ export function iniciarBuild({ app, ipcMain, dialog, net, raiz, clientTxtDoApp, 
   ipcMain.handle('build:escolher-personagem', (_e, caminho: string) => acompanhamento.escolherArquivoDoPersonagem(caminho))
   ipcMain.handle('build:escolher-pasta-do-pob', async () => {
     const escolha = await dialog.showOpenDialog({
-      title: 'Escolha a pasta de builds do Path of Building (PoE 2)',
+      title: tr('Escolha a pasta de builds do Path of Building (PoE 2)', 'Choose the Path of Building (PoE 2) builds folder'),
       defaultPath: acompanhamento.estado().pastaDoPob,
       properties: ['openDirectory'],
     })

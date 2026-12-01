@@ -25,7 +25,7 @@ type Passo = { titulo: string; texto: string; ir?: { aba: 'builds' | 'fontes'; r
     </ol>
     <p class="nota tutorial-rodape">{{ 'build.help.hud' | t }}</p>
   `,
-  styleUrl: './telas.scss',
+  styleUrls: ['./comum.scss', './como-usar.component.scss'],
 })
 export class ComoUsarComponent {
   readonly ir = output<'builds' | 'fontes'>();
