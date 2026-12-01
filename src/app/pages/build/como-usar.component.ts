@@ -23,7 +23,6 @@ type Passo = { titulo: string; texto: string; ir?: { aba: 'builds' | 'fontes'; r
         </li>
       }
     </ol>
-    <p class="nota tutorial-rodape">{{ 'build.help.hud' | t }}</p>
   `,
   styleUrls: ['./comum.scss', './como-usar.component.scss'],
 })

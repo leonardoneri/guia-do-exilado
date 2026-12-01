@@ -18,7 +18,6 @@ Cole o link da build (pobb.in, poe.ninja, Maxroll, Mobalytics) ou o código do P
 - **Visão geral:** os itens da build no boneco, igual ao jogo, com os mods em português; as skills com os suportes; as notas do autor e um perfil curto da etapa.
 - **Comparação com o seu personagem:** marca o item, a gema e a passiva que faltam, as defesas abaixo do mínimo da fase e os próximos passos. O personagem vem da build que você salva no Path of Building (importar o personagem e Ctrl+S), sem ler a memória do jogo nem capturar a tela.
 - **Passivas:** a árvore da build com a ordem dos próximos pontos.
-- **Dicas no HUD** ao subir de nível ou quando a build muda de etapa.
 - **Como usar:** o passo a passo dentro da própria aba.
 
 | Visão geral | Skills e perfil da etapa |

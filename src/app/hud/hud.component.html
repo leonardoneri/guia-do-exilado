@@ -59,16 +59,6 @@
       </button>
     </div>
 
-    @if (s.buildTip; as b) {
-      <div class="vendor-tip build-tip">
-        <app-icon [name]="b.kind === 'nivel' ? 'branch' : 'book'" [size]="22" [stroke]="1.8" class="vt-ic" />
-        <div class="vt-text">
-          <strong>{{ b.title }}</strong>
-          <span>{{ b.detail }}</span>
-        </div>
-      </div>
-    }
-
     @if (s.vendorTip; as v) {
       <div class="vendor-tip">
         <app-icon name="bag" [size]="22" [stroke]="1.8" class="vt-ic" />

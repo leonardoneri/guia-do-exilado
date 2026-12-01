@@ -105,8 +105,6 @@ export interface AppConfig {
     opacity: number;
     showTimers: boolean;
     hideOutsideCampaign: boolean;
-    /** Avisos da build seguida no HUD (subiu de nível, a build trocou de etapa). */
-    showBuildTips: boolean;
     /** Ajuste do tamanho dos overlays (1 = automático pela resolução). */
     scale: number;
     position?: { x: number; y: number };
@@ -220,8 +218,6 @@ export interface HudSnapshot {
   optionalFocus?: boolean;
   /** Dica do vendedor (cidade): quantas buscas favoritas e a tecla do menu rápido. */
   vendorTip?: { count: number; key: string };
-  /** Aviso da build seguida (subiu de nível, trocou de etapa); some sozinho. */
-  buildTip?: { kind: 'nivel' | 'etapa'; title: string; detail: string };
   progress: string;
   hasPrev: boolean;
   hasNext: boolean;
